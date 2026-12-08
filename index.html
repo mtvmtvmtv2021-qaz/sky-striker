@@ -637,7 +637,7 @@ const STAGES=[
   ecol:['#ffffff','#1a1a2a'],bcol:['#0a0a10','#ffffff'],pats:['burst','spiral','laser','cross','wall','rain','ring'],dur:60,bshape:'core',final:true},
 ];
 
-// ===== 隠しステージ（累計スコア1億で解放） =====
+// ===== 隠しステージ（累計スコア7000万で解放） =====
 const SECRET_STAGE={name:'終焉の空',en:'END OF THE SKY',boss:'終焉龍ラグナ',sky:['#0a0000','#2a0008','#5a0018','#ff4a1a'],sun:null,stars:true,blackhole:true,mtn:'none',mcol:null,
   ground:['#0a0000','#1a0006','#000000'],stripe:null,neon:'rgba(255,70,70,.45)',grid:'rgba(255,60,90,.3)',haze:'255,60,60',props:[['crystal',.5],['asteroid',.5]],rate:.08,cloud:null,wx:'embers',lightning:true,
   ecol:['#ff3a3a','#200008'],bcol:['#2a0010','#ff4a3a'],pats:['burst','spiral','laser','cross','wall','rain','ring','fan','aim'],dur:1,bshape:'dragon',secret:true};
@@ -1257,12 +1257,12 @@ function setPause(v){if(state!=='play'||P.dead)return;paused=v;show(v?'pause':nu
 let stageIdx=0,runStart=0,stageT=0,boss=null,clearT=0,warnT=0,clears=0,allClear=false,lightT=0,bolt=null;
 let mode='story',hardSel=false,curCh=0,wave=0,rushCh=0,rushPos=0,rushTime=0,dmgTaken=0,radio=null;
 const STAGE=()=>mode==='secret'?SECRET_STAGE:STAGES[stageIdx];
-const SECRET_NEED=100000000;
+const SECRET_NEED=70000000;
 function secretOpen(){return (save.totalScore||0)>=SECRET_NEED||save.secretBeat;}
 function bankScore(){
   if(!P||P.banked||score<=0)return;P.banked=true;
   const was=secretOpen();save.totalScore=(save.totalScore||0)+score;
-  if(!was&&secretOpen()){medalQ.push(['隠しボスが目覚めた… チャレンジ画面へ！',0,'⚠ 累計スコア1億 突破！']);}
+  if(!was&&secretOpen()){medalQ.push(['隠しボスが目覚めた… チャレンジ画面へ！',0,'⚠ 累計スコア7000万 突破！']);}
   persist();
 }
 if(save.allClear===undefined)save.allClear=false;
@@ -1326,10 +1326,10 @@ function buildChallenge(){
   // secret boss
   const tot=save.totalScore||0,open=secretOpen(),pc=Math.min(100,tot/SECRET_NEED*100);
   add(`<h3 class="sech">${open?'隠しボス「終焉龍ラグナ」':'？？？'}</h3>
-    <p>${open?'すべての空を超えた先に待つ、最強の龍。倒せば最強の機体 <b class="rar rUUUR">UUUR</b>「ラグナロク・ゼロ」が手に入る。<br>※めちゃくちゃ難しいです':'累計スコアが <b>1億</b> に達すると、何かが目覚める…'}</p>
+    <p>${open?'すべての空を超えた先に待つ、最強の龍。倒せば最強の機体 <b class="rar rUUUR">UUUR</b>「ラグナロク・ゼロ」が手に入る。<br>※めちゃくちゃ難しいです':'累計スコアが <b>7000万</b> に達すると、何かが目覚める…'}</p>
     <div class="secbar"><b style="width:${pc}%"></b></div>
     <div class="rec">累計スコア ${tot.toLocaleString()} / ${SECRET_NEED.toLocaleString()}${save.secretBeat?'　撃破済み！':''}</div>
-    ${open?'<button class="btn secbtn" data-m="secret">挑戦する</button>':'<div class="lk">累計スコア1億で解放（どのモードのスコアも加算）</div>'}`,'secret'+(open?'':' lock'));
+    ${open?'<button class="btn secbtn" data-m="secret">挑戦する</button>':'<div class="lk">累計スコア7000万で解放（どのモードのスコアも加算）</div>'}`,'secret'+(open?'':' lock'));
   g.querySelectorAll('[data-m="secret"]').forEach(b=>b.onclick=()=>start(NST-1,'secret'));
   g.querySelectorAll('[data-m="endless"]').forEach(b=>b.onclick=()=>start(0,'endless'));
   g.querySelectorAll('[data-m="hard"]').forEach(b=>b.onclick=()=>{hardSel=true;curCh=0;show('stages');});
