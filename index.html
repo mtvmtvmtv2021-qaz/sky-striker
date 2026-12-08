@@ -637,7 +637,7 @@ const STAGES=[
   ecol:['#ffffff','#1a1a2a'],bcol:['#0a0a10','#ffffff'],pats:['burst','spiral','laser','cross','wall','rain','ring'],dur:60,bshape:'core',final:true},
 ];
 
-// ===== 隠しステージ（累計スコア7000万で解放） =====
+// ===== 隠しステージ（累計スコア5000万で解放） =====
 const SECRET_STAGE={name:'終焉の空',en:'END OF THE SKY',boss:'終焉龍ラグナ',sky:['#0a0000','#2a0008','#5a0018','#ff4a1a'],sun:null,stars:true,blackhole:true,mtn:'none',mcol:null,
   ground:['#0a0000','#1a0006','#000000'],stripe:null,neon:'rgba(255,70,70,.45)',grid:'rgba(255,60,90,.3)',haze:'255,60,60',props:[['crystal',.5],['asteroid',.5]],rate:.08,cloud:null,wx:'embers',lightning:true,
   ecol:['#ff3a3a','#200008'],bcol:['#2a0010','#ff4a3a'],pats:['burst','spiral','laser','cross','wall','rain','ring','fan','aim'],dur:1,bshape:'dragon',secret:true};
@@ -1257,12 +1257,12 @@ function setPause(v){if(state!=='play'||P.dead)return;paused=v;show(v?'pause':nu
 let stageIdx=0,runStart=0,stageT=0,boss=null,clearT=0,warnT=0,clears=0,allClear=false,lightT=0,bolt=null;
 let mode='story',hardSel=false,curCh=0,wave=0,rushCh=0,rushPos=0,rushTime=0,dmgTaken=0,radio=null;
 const STAGE=()=>mode==='secret'?SECRET_STAGE:STAGES[stageIdx];
-const SECRET_NEED=70000000;
+const SECRET_NEED=50000000;
 function secretOpen(){return (save.totalScore||0)>=SECRET_NEED||save.secretBeat;}
 function bankScore(){
   if(!P||P.banked||score<=0)return;P.banked=true;
   const was=secretOpen();save.totalScore=(save.totalScore||0)+score;
-  if(!was&&secretOpen()){medalQ.push(['隠しボスが目覚めた… チャレンジ画面へ！',0,'⚠ 累計スコア7000万 突破！']);}
+  if(!was&&secretOpen()){medalQ.push(['隠しボスが目覚めた… チャレンジ画面へ！',0,'⚠ 累計スコア5000万 突破！']);}
   persist();
 }
 if(save.allClear===undefined)save.allClear=false;
@@ -1326,10 +1326,10 @@ function buildChallenge(){
   // secret boss
   const tot=save.totalScore||0,open=secretOpen(),pc=Math.min(100,tot/SECRET_NEED*100);
   add(`<h3 class="sech">${open?'隠しボス「終焉龍ラグナ」':'？？？'}</h3>
-    <p>${open?'すべての空を超えた先に待つ、最強の龍。倒せば最強の機体 <b class="rar rUUUR">UUUR</b>「ラグナロク・ゼロ」が手に入る。<br>※めちゃくちゃ難しいです':'累計スコアが <b>7000万</b> に達すると、何かが目覚める…'}</p>
+    <p>${open?'すべての空を超えた先に待つ、最強の龍。倒せば最強の機体 <b class="rar rUUUR">UUUR</b>「ラグナロク・ゼロ」が手に入る。<br>※さらに強くなった、超・激ムズのボスです':'累計スコアが <b>5000万</b> に達すると、何かが目覚める…'}</p>
     <div class="secbar"><b style="width:${pc}%"></b></div>
     <div class="rec">累計スコア ${tot.toLocaleString()} / ${SECRET_NEED.toLocaleString()}${save.secretBeat?'　撃破済み！':''}</div>
-    ${open?'<button class="btn secbtn" data-m="secret">挑戦する</button>':'<div class="lk">累計スコア7000万で解放（どのモードのスコアも加算）</div>'}`,'secret'+(open?'':' lock'));
+    ${open?'<button class="btn secbtn" data-m="secret">挑戦する</button>':'<div class="lk">累計スコア5000万で解放（どのモードのスコアも加算）</div>'}`,'secret'+(open?'':' lock'));
   g.querySelectorAll('[data-m="secret"]').forEach(b=>b.onclick=()=>start(NST-1,'secret'));
   g.querySelectorAll('[data-m="endless"]').forEach(b=>b.onclick=()=>start(0,'endless'));
   g.querySelectorAll('[data-m="hard"]').forEach(b=>b.onclick=()=>{hardSel=true;curCh=0;show('stages');});
@@ -1565,7 +1565,7 @@ function spawnBoss(){
   let hp=(80+stageIdx*20)*hpMul();
   if(mode==='endless')hp=(80+wave*22)*1;
   if(STAGE().final)hp*=1.6;
-  if(mode==='secret')hp=4500;
+  if(mode==='secret')hp=6500;
   boss={x:0,y:-1,z:FAR+6,t:0,hp,mhp:hp,hitT:0,pat:0,patT:0,fireT:2,ang:0,dying:0,boomT:0,phase:1,shape:STAGE().bshape||'wing'};
   const line=mode==='secret'?'…よくぞここまで来た。だが、空はここで終わる。':STORY.boss[stageIdx];
   if(line&&mode!=='hard')radio={who:STAGE().boss,text:line,t:4};
@@ -1574,9 +1574,9 @@ function bossFire(b,dt){
   const st=STAGE(),pats=st.pats,rage=b.hp<b.mhp*.5;
   b.patT+=dt;
   const sec=mode==='secret';
-  if(b.patT>(sec?(b.phase===3?1.4:1.9):rage?2.4:3.2)){b.patT=0;b.pat=sec?(Math.random()*pats.length|0):(b.pat+1)%pats.length;b.fireT=sec?.3:.6;}
+  if(b.patT>(sec?(b.phase===3?1.1:1.5):rage?2.4:3.2)){b.patT=0;b.pat=sec?(Math.random()*pats.length|0):(b.pat+1)%pats.length;b.fireT=sec?.3:.6;}
   b.fireT-=dt;if(b.fireT>0)return;
-  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):mode==='secret'?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?3+b.phase:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.7:1);
+  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):mode==='secret'?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?4+b.phase*1.5:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.6:1);
   switch(p){
     case 'aim':for(let i=-1;i<=1;i++)shoot(sx+i*1.6,sy+.3,sz,P.x+i*.5,P.y,sp+4);b.fireT=.5*m;break;
     case 'fan':for(let i=-3;i<=3;i++)shoot(sx,sy+.2,sz,P.x+i*1.3,P.y+Math.abs(i)*.15,sp);b.fireT=1*m;break;
@@ -1617,8 +1617,8 @@ function updateBoss(dt){
   }
   if(STAGE().final&&b.phase===1&&b.hp<b.mhp*.5){b.phase=2;flash=1;shake=.8;eb.length=0;radio={who:'ヴォイド',text:'まだだ…！ 真の虚無を見せてやろう！',t:3.5};sfx('bomb');}
   if(b.z<34&&!P.dead){
-    if(mode==='secret'){bossFire(b,dt*(b.phase===3?1.9:b.phase===2?1.55:1.25));
-      if(b.phase===3){b.t2=(b.t2||0)+dt;if(b.t2>.9){b.t2=0;for(let i=-2;i<=2;i++)shoot(b.x,b.y,b.z-1.2,P.x+i*.9,P.y,30);}}}
+    if(mode==='secret'){bossFire(b,dt*(b.phase===3?2.3:b.phase===2?1.85:1.45));
+      if(b.phase>=2){b.t2=(b.t2||0)+dt;if(b.t2>(b.phase===3?.55:1.1)){b.t2=0;const n=b.phase===3?3:2;for(let i=-n;i<=n;i++)shoot(b.x,b.y,b.z-1.2,P.x+i*.8,P.y,b.phase===3?33:30);}}}
     else bossFire(b,dt*(b.phase===2?1.3:1));
   }
   for(const bl of pb){
