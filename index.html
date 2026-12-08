@@ -124,7 +124,7 @@ button{font:inherit;cursor:pointer;border:none}
 .snm{font-weight:900;font-size:15px;padding:7px 10px 2px}
 .sen{font-size:11px;opacity:.7;padding:0 10px 9px;line-height:1.4}
 
-.menu2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.menu2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .menu2 .btn{font-size:15px;padding:11px 6px}
 .btn.green{background:linear-gradient(#c8ffb0,#4fcf5a);color:#0a3a10;box-shadow:0 5px 0 #237a2a,0 8px 18px rgba(0,0,0,.4)}
 .rUR{background:linear-gradient(90deg,#ff4fa8,#a06aff,#4fd8ff);color:#fff}
@@ -174,6 +174,13 @@ button{font:inherit;cursor:pointer;border:none}
 #medalPop{position:fixed;left:50%;top:14px;transform:translate(-50%,-200%);opacity:0;z-index:30;background:linear-gradient(#3a2a00,#1a1000);border:2px solid #ffd36b;border-radius:14px;padding:10px 18px;font-size:15px;display:flex;align-items:center;gap:6px;transition:transform .35s,opacity .35s;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 #medalPop.on{transform:translate(-50%,0);opacity:1}
 #medalPop b{color:#ffd36b}
+.okbadge{margin:4px 0 10px;background:rgba(40,160,80,.25);border:1px solid #6ee07a;color:#b8ffc0;font-weight:bold;font-size:14px;padding:6px 14px;border-radius:999px;cursor:pointer}
+.guidebox{width:min(680px,100%);background:rgba(10,22,45,.9);border:2px solid #446;border-radius:14px;padding:14px 18px;line-height:1.7;font-size:14px;user-select:text;-webkit-user-select:text}
+.guidebox h3{margin:12px 0 4px;color:#ffd36b;font-size:16px}
+.guidebox ul{margin:0;padding-left:1.3em}
+.guidebox .lead{font-size:15px;margin:0}
+.guidebox .url{color:#9ad8ff;word-break:break-all}
+.guidebox .small{font-size:12px;opacity:.7;margin:12px 0 0}
 /* over */
 .big-score{font-size:clamp(36px,8vw,60px);font-weight:900;color:#ffd36b;text-shadow:0 3px 0 #5a1d00}
 .ovline{margin:4px 0;opacity:.9}
@@ -183,6 +190,38 @@ button{font:inherit;cursor:pointer;border:none}
 #toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:rgba(0,0,0,.85);border:1px solid #ff6a6a;padding:10px 20px;border-radius:12px;z-index:20;font-weight:bold;transition:opacity .3s;pointer-events:none}
 .newhi{color:#ff6a8a;font-weight:900;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.4}}
+.rUUUR{background:linear-gradient(90deg,#ff3a3a,#ffd84a,#4fff7a,#4fd8ff,#c47dff,#ff3af0);background-size:300% 100%;animation:rbw 2s linear infinite;color:#fff;text-shadow:0 1px 2px #000}
+@keyframes rbw{to{background-position:300% 0}}
+.card.UUUR{border:3px solid #fff;box-shadow:0 0 50px rgba(255,120,255,.9),0 0 90px rgba(80,220,255,.6);background:linear-gradient(160deg,#3a0020,#08001f 60%);padding:10px;border-radius:16px;text-align:center}
+.card.UUUR .nm{font-size:22px;font-weight:900;margin:8px 0 4px}.card.UUUR .ex{font-size:13px;opacity:.85;margin-bottom:8px}
+.uuur-title{font-size:clamp(26px,6vw,44px);font-weight:900;font-style:italic;margin-bottom:14px;background:linear-gradient(90deg,#ff3a3a,#ffd84a,#4fff7a,#4fd8ff,#c47dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ptags span{font-size:10px;background:#1d3a2a;color:#9affb8;border:1px solid #3a7a50;padding:1px 6px;border-radius:5px}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hbtns .maxl{margin-top:8px}
+.ppv{width:min(520px,90vw);border-radius:12px;display:block}
+.pst{font-size:13px;color:#9ad8ff;margin:8px 0;text-align:center}
+.slots{width:min(640px,92vw);display:flex;flex-direction:column;gap:8px}
+.slotrow{background:rgba(10,22,45,.85);border:1px solid #446;border-radius:12px;padding:8px 10px}
+.slotrow>b{display:block;color:#ffd36b;font-size:14px;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.popt{background:#16223a;color:#fff;border:2px solid #3a4a6a;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:bold;display:flex;align-items:center;gap:5px;flex-wrap:wrap;cursor:pointer}
+.popt small{font-size:11px;color:#9ad8ff;font-weight:normal;width:100%;text-align:left}
+.popt.on{border-color:#ffd36b;background:#3a2e10}
+.opts .none{font-size:12px;opacity:.6}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;width:min(980px,94vw)}
+.pcard{background:rgba(10,22,45,.9);border:2px solid #446;border-radius:12px;padding:7px}
+.pcard canvas{width:100%;border-radius:8px;display:block}
+.pcard .pn{font-weight:900;font-size:14px;margin:6px 0 2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pcard .pn small{font-size:11px;opacity:.7;margin-left:auto}
+.pcard .pd{font-size:12px;opacity:.8;min-height:32px;line-height:1.35}
+.pcard .owned{margin-top:8px;text-align:center;color:#9affb8;font-weight:900;font-size:14px}
+.pcard.own{border-color:#3a7a50}
+.codein{font-size:22px;padding:12px 16px;border-radius:12px;border:2px solid #4a6aaa;background:#0b1630;color:#fff;width:min(360px,84vw);text-align:center;letter-spacing:2px;font-weight:bold}
+.codemsg{min-height:24px;margin-top:10px;font-weight:bold}.codemsg.ok{color:#9affb8}.codemsg.ng{color:#ff9a9a}
+.admgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,92vw)}.admgrid .btn{font-size:15px;padding:11px 8px}
+.btn.danger{background:linear-gradient(#ffb0b0,#ff3a3a);color:#3a0000;box-shadow:0 5px 0 #8a1010,0 8px 18px rgba(0,0,0,.4)}
+.chcard.secret{border-color:#ff4a6a;background:linear-gradient(160deg,rgba(60,0,20,.92),rgba(10,0,30,.92));grid-column:1/-1}
+.chcard .sech{color:#ff6a8a}
+.secbar{height:10px;background:rgba(0,0,0,.5);border-radius:6px;overflow:hidden;margin:4px 0 6px}.secbar b{display:block;height:100%;background:linear-gradient(90deg,#ff3a3a,#ffd84a,#ff3af0)}
+.btn.secbtn{background:linear-gradient(#ff8a8a,#c8102a);color:#fff;box-shadow:0 5px 0 #6a0010,0 8px 18px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -202,9 +241,11 @@ button{font:inherit;cursor:pointer;border:none}
       <button class="btn blue" id="bHangar">格納庫</button>
       <button class="btn green" id="bChallenge">チャレンジ</button>
       <button class="btn gray" id="bMedals">勲章</button>
+      <button class="btn gray" id="bCode">コード入力</button>
     </div>
   </div>
-  <div class="ovline">ハイスコア <b id="hiV" style="color:#ffd36b">0</b></div>
+  <div class="ovline">ハイスコア <b id="hiV" style="color:#ffd36b">0</b>　累計スコア <b id="totV" style="color:#ff9ad8">0</b></div>
+  <button class="okbadge" id="bGuide">🎥 実況・配信・動画投稿OK！</button>
   <div class="help">
     <b>移動</b> 矢印キー / WASD（スマホはドラッグ）　<b>ショット</b> 自動連射<br>
     <b>ボム</b> X キー（スマホはダブルタップ）　<b>一時停止</b> P / Esc　<b>音</b> M
@@ -237,6 +278,33 @@ button{font:inherit;cursor:pointer;border:none}
   <div class="mgrid" id="mgrid"></div>
 </section>
 
+<!-- GUIDE -->
+<section id="guide" class="scr hide">
+  <div class="topbar"><button class="btn gray" data-go="home" style="padding:8px 16px;font-size:15px">← ホーム</button><span></span></div>
+  <h2>実況・配信ガイドライン</h2>
+  <div class="guidebox">
+    <p class="lead">「スカイ・ストライカー」は、<b>実況・配信・動画投稿・スクリーンショット掲載を歓迎</b>しています。作者への連絡はいりません。</p>
+    <h3>OKなこと</h3>
+    <ul>
+      <li>ゲーム実況、生配信、動画投稿（YouTube・ニコニコ・Twitch・TikTok など）</li>
+      <li>動画や配信の収益化（広告収入・メンバーシップ・投げ銭など）</li>
+      <li>スクリーンショットや動画の切り抜きを、SNS・ブログ・記事に載せること</li>
+      <li>ストーリーやボスのネタバレ（最後のボスとエンディングは、動画タイトルやサムネイルでは控えめにしてもらえると嬉しいです）</li>
+    </ul>
+    <h3>お願い（できれば）</h3>
+    <ul>
+      <li>動画の説明欄などに、ゲーム名「スカイ・ストライカー」とURLを書いてください<br><span class="url">https://mtvmtvmtv2021-qaz.github.io/sky-striker/</span></li>
+      <li>タグを付ける場合は「#スカイストライカー」でお願いします</li>
+    </ul>
+    <h3>やめてほしいこと</h3>
+    <ul>
+      <li>ゲームのファイルをそのまま別の場所で配布すること</li>
+      <li>自分が作ったゲームだと偽ること</li>
+    </ul>
+    <p class="small">このガイドラインは予告なく変わることがあります。</p>
+  </div>
+</section>
+
 <!-- GACHA -->
 <section id="gacha" class="scr hide">
   <div class="topbar"><button class="btn gray" data-go="home" style="padding:8px 16px;font-size:15px">← ホーム</button><span class="coin"><i class="ci"></i><b class="coinv">0</b></span></div>
@@ -259,6 +327,7 @@ button{font:inherit;cursor:pointer;border:none}
   <div class="topbar"><button class="btn gray" data-go="home" style="padding:8px 16px;font-size:15px">← ホーム</button><span class="coin"><i class="ci"></i><b class="coinv">0</b></span></div>
   <h2>格納庫</h2>
   <div class="note" id="collect" style="margin-top:-4px"></div>
+  <div class="row" style="margin:0 0 12px;align-items:center"><button class="btn green" id="bShop" style="font-size:16px;padding:9px 20px">🔧 パーツショップ</button><span class="note" id="pcount" style="margin:0"></span></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -393,12 +462,45 @@ const PLANES=[
   pal:PAL('#f8f4e0','#2a3a8a','#ffd84a','#ffffff','#3ad0ff','140,210,255','#fff27a','#ffd84a')},
  {id:'amaterasu',name:'アマテラス',r:'UR',desc:'太陽の女神の名を持つ伝説の機体。自己修復とバリアを併せ持つ。',hp:10,spd:11.5,rate:.062,pow:3,bomb:6,span:.78,wing:'bi',eng2:true,ab:['regen','shield','heavy'],
   pal:PAL('#ffffff','#c82a1a','#ffcf3a','#fffaf0','#c82a1a','255,170,80','#ffb040','#c82a1a')},
+  // UUUR（隠しボス撃破の報酬・ガチャには出ない）
+ {id:'ragnarok',name:'ラグナロク・ゼロ',r:'UUUR',secret:true,desc:'終焉龍ラグナを討った者だけが乗れる、最強の戦闘機。全能力を持つ。',hp:14,spd:13,rate:.05,pow:3,bomb:9,inv:2.4,span:.84,wing:'delta',canard:true,twin:true,eng2:true,rainbow:true,
+  ab:['homing','pierce','regen','shield','heavy','magnet','lucky'],
+  pal:PAL('#24103a','#07020f','#ff3af0','#f4ecff','#3afff0','255,120,255','#ff9af8','#ffd84a')},
 ];
 const PMAP=Object.fromEntries(PLANES.map(p=>[p.id,p]));
-const RORD={N:0,R:1,SR:2,SSR:3,UR:4};
-const RCOL={N:'#aab4c0',R:'#4fc3ff',SR:'#c47dff',SSR:'#ffd84a',UR:'#ff6ad8'};
-const RBG={N:['#3b4a5e','#1b2433'],R:['#1d5a9e','#0d2647'],SR:['#6a2fa8','#250f45'],SSR:['#c98a00','#4a1d00'],UR:['#ff4fa8','#3a0a5a']};
-const DUP={N:10,R:30,SR:80,SSR:250,UR:600};
+const RORD={N:0,R:1,SR:2,SSR:3,UR:4,UUUR:5};
+const RCOL={N:'#aab4c0',R:'#4fc3ff',SR:'#c47dff',SSR:'#ffd84a',UR:'#ff6ad8',UUUR:'#ffffff'};
+const RBG={N:['#3b4a5e','#1b2433'],R:['#1d5a9e','#0d2647'],SR:['#6a2fa8','#250f45'],SSR:['#c98a00','#4a1d00'],UR:['#ff4fa8','#3a0a5a'],UUUR:['#ff2a5a','#08001f']};
+const DUP={N:10,R:30,SR:80,SSR:250,UR:600,UUUR:5000};
+
+// ===== 機体パーツ =====
+// slot: wing(翼) / top(機体上部) / engine(エンジン) / paint(カラー)
+// fx: dmg(火力%) hp(耐久) spd(速度) rate(連射%) pow(初期パワー) bomb(ボム) inv(無敵時間) ab(能力)
+const PSLOT={wing:'翼',top:'機体上部',engine:'エンジン',paint:'カラー'};
+const PARTS=[
+ {id:'w_tank',slot:'wing',name:'増槽タンク',r:'N',cost:800,desc:'翼の下に燃料タンク。耐久+1',fx:{hp:1}},
+ {id:'w_missile',slot:'wing',name:'ミサイルポッド',r:'R',cost:1500,desc:'翼にミサイルを満載。火力+15%',fx:{dmg:.15}},
+ {id:'w_ext',slot:'wing',name:'延長翼',r:'R',cost:1500,desc:'翼が長くなり、翼端板つき。速度+1',fx:{spd:1}},
+ {id:'w_blade',slot:'wing',name:'ブレードウィング',r:'SR',cost:3500,desc:'翼の先に光の刃。弾が敵を貫通する',fx:{ab:'pierce'}},
+ {id:'t_radar',slot:'top',name:'レーダードーム',r:'R',cost:1500,desc:'背中に円盤レーダー。アイテムを引き寄せる',fx:{ab:'magnet'}},
+ {id:'t_cannon',slot:'top',name:'ツインキャノン',r:'SR',cost:3500,desc:'背中に2門の砲。最初からパワー+1',fx:{pow:1}},
+ {id:'t_seeker',slot:'top',name:'シーカーアンテナ',r:'SR',cost:4000,desc:'敵を探すアンテナ。弾が敵を追いかける',fx:{ab:'homing'}},
+ {id:'t_shield',slot:'top',name:'バリア発生器',r:'SSR',cost:6000,desc:'光る球体。15秒ごとに攻撃を1回防ぐ',fx:{ab:'shield'}},
+ {id:'e_after',slot:'engine',name:'アフターバーナー',r:'N',cost:800,desc:'炎が青くなる。速度+0.8',fx:{spd:.8},flame:'80,160,255'},
+ {id:'e_turbo',slot:'engine',name:'ターボエンジン',r:'R',cost:2000,desc:'炎が緑になる。連射+10%',fx:{rate:.1},flame:'110,255,130'},
+ {id:'e_plasma',slot:'engine',name:'プラズマエンジン',r:'SSR',cost:6000,desc:'炎が紫になる。連射+15%・速度+1',fx:{rate:.15,spd:1},flame:'220,100,255'},
+ {id:'p_camo',slot:'paint',name:'迷彩塗装',r:'N',cost:500,desc:'森の迷彩柄。被弾後の無敵時間+0.4秒',fx:{inv:.4},
+  pal:PAL('#6b7a4a','#3a4428','#c8b070','#8f9e66','#2a3020','200,230,140','#e8f080','#4a5530')},
+ {id:'p_sakura',slot:'paint',name:'桜塗装',r:'R',cost:1500,desc:'桜色の機体。耐久+1',fx:{hp:1},
+  pal:PAL('#ffb8d4','#c0608a','#ffffff','#fff0f6','#8a2a5a','255,170,220','#ffb0e0','#e080aa')},
+ {id:'p_neon',slot:'paint',name:'ネオン塗装',r:'SR',cost:2500,desc:'夜に光るネオン。火力+5%・ボム+1',fx:{dmg:.05,bomb:1},
+  pal:PAL('#22222e','#0a0a12','#3afff0','#555570','#ff3af0','80,255,240','#3afff0','#ff3af0')},
+ {id:'p_crimson',slot:'paint',name:'紅蓮塗装',r:'SR',cost:3000,desc:'燃えるような赤。火力+10%',fx:{dmg:.1},
+  pal:PAL('#c81a1a','#5a0808','#ffd040','#ff8a6a','#200000','255,100,60','#ff6a3a','#7a0a0a')},
+ {id:'p_gold',slot:'paint',name:'黄金塗装',r:'SSR',cost:8000,desc:'まばゆい金色。アイテムが出やすくスコア1.2倍',fx:{ab:'lucky'},
+  pal:PAL('#ffd040','#9a6a00','#ffffff','#fff2b0','#6a3a00','255,220,100','#fff27a','#d89a10')},
+];
+const PTMAP=Object.fromEntries(PARTS.map(p=>[p.id,p]));
 
 // ===== ステージデータ（全40・4章） =====
 const CHAPTERS=[
@@ -534,6 +636,11 @@ const STAGES=[
   ground:['#000000','#04040a','#000000'],stripe:null,neon:'rgba(255,255,255,.35)',grid:'rgba(255,255,255,.25)',haze:'200,200,255',props:[['crystal',.5],['asteroid',.5]],rate:.06,cloud:null,wx:'sparkle',
   ecol:['#ffffff','#1a1a2a'],bcol:['#0a0a10','#ffffff'],pats:['burst','spiral','laser','cross','wall','rain','ring'],dur:60,bshape:'core',final:true},
 ];
+
+// ===== 隠しステージ（累計スコア1億で解放） =====
+const SECRET_STAGE={name:'終焉の空',en:'END OF THE SKY',boss:'終焉龍ラグナ',sky:['#0a0000','#2a0008','#5a0018','#ff4a1a'],sun:null,stars:true,blackhole:true,mtn:'none',mcol:null,
+  ground:['#0a0000','#1a0006','#000000'],stripe:null,neon:'rgba(255,70,70,.45)',grid:'rgba(255,60,90,.3)',haze:'255,60,60',props:[['crystal',.5],['asteroid',.5]],rate:.08,cloud:null,wx:'embers',lightning:true,
+  ecol:['#ff3a3a','#200008'],bcol:['#2a0010','#ff4a3a'],pats:['burst','spiral','laser','cross','wall','rain','ring','fan','aim'],dur:1,bshape:'dragon',secret:true};
 
 // ===== ストーリー =====
 // 登場人物: ソラ(主人公パイロット) / ミナト(司令官) / ハル(整備士) / クロウ(謎のエース) / 敵
@@ -692,18 +799,40 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 // ---------- save ----------
 const SAVE_DEF={coins:1000,owned:{suzume:1},sel:'suzume',hi:0,unlocked:1,lastStage:0,lv:{},stars:{},hstars:{},hunlocked:1,story:true,medals:{},
-  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{}};
+  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,admin:false,adminGod:false};
 let save=JSON.parse(JSON.stringify(SAVE_DEF));
 try{const s=JSON.parse(localStorage.getItem('skystriker_save')||'null');if(s&&s.owned){for(const k in s){if(k==='stats'||k==='endBest')Object.assign(save[k],s[k]);else save[k]=s[k];}}}catch(e){}
 if(!PMAP[save.sel])save.sel='suzume';
 function persist(){try{localStorage.setItem('skystriker_save',JSON.stringify(save))}catch(e){}}
-const plane=()=>PMAP[save.sel];
+// 装着パーツを反映した機体データ
+function effPlane(base,eqOv){
+  const eq=eqOv||(save.equip&&save.equip[base.id]);
+  if(!eq)return base;
+  const p=Object.assign({},base),fx={dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0};
+  p.ab=(base.ab||[]).slice();p.parts={};p.fx=fx;
+  for(const sl in eq){
+    const pt=PTMAP[eq[sl]];if(!pt||(!eqOv&&!save.parts[pt.id]))continue;
+    p.parts[sl]=pt.id;
+    for(const k in pt.fx){if(k==='ab'){if(!p.ab.includes(pt.fx.ab))p.ab.push(pt.fx.ab);}else fx[k]+=pt.fx[k];}
+    if(pt.pal)p.pal=pt.pal;
+    if(pt.flame)p.flame=pt.flame;
+    if(pt.id==='w_ext')p.span=(base.span||.62)+.1;
+  }
+  return p;
+}
+const plane=()=>effPlane(PMAP[save.sel]);
 const MAXLV=10;
 const plv=id=>save.lv[id]||1;
 const upCost=lv=>150*lv;
 function hasAb(pl,a){return !!(pl.ab&&pl.ab.includes(a));}
-function pstat(pl){const lv=plv(pl.id);return{hp:pl.hp+Math.floor((lv-1)/3),spd:pl.spd,rate:pl.rate*(1-.015*(lv-1)),pow:pl.pow,bomb:pl.bomb,
-  dmg:(1+.07*(lv-1))*(hasAb(pl,'heavy')?1.6:1),inv:pl.inv||1.6,lv};}
+function pstat(pl){const lv=plv(pl.id),f=pl.fx||{dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0};
+  return{hp:pl.hp+Math.floor((lv-1)/3)+f.hp,spd:pl.spd+f.spd,rate:pl.rate*(1-.015*(lv-1))*(1-f.rate),pow:Math.min(3,pl.pow+f.pow),bomb:pl.bomb+f.bomb,
+  dmg:(1+.07*(lv-1))*(hasAb(pl,'heavy')?1.6:1)*(1+f.dmg),inv:(pl.inv||1.6)+f.inv,lv};}
+// ---- 簡易ハッシュ（コード照合用） ----
+function hcode(str){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
+if(typeof CHARS!=='undefined')CHARS['終焉龍ラグナ']={col:'#ff4a3a',role:'隠しボス'};
 
 // ---------- sound ----------
 let AC=null,muted=false,noiseBuf=null;
@@ -727,7 +856,7 @@ function sfx(k){if(!AC||muted)return;try{
 }catch(e){}}
 
 // ---------- screens ----------
-const screens=['home','stages','challenge','medals','gacha','hangar','over','pause'];
+const screens=['home','stages','challenge','medals','guide','gacha','hangar','over','pause'];
 function show(name){
   for(const s of screens)$(s).classList.toggle('hide',s!==name);
   $('pauseBtn').classList.toggle('hide',name!==null||state!=='play');
@@ -742,7 +871,7 @@ function refreshCoins(){document.querySelectorAll('.coinv').forEach(e=>e.textCon
   $('g1').disabled=save.coins<100;$('g10').disabled=save.coins<900;}
 function refreshHome(){
   const p=plane();$('selName').textContent=p.name;$('selRar').textContent=p.r;$('selRar').className='rar r'+p.r;
-  drawThumb($('selThumb'),p);$('hiV').textContent=save.hi.toLocaleString();
+  drawThumb($('selThumb'),p);$('hiV').textContent=save.hi.toLocaleString();$('totV').textContent=(save.totalScore||0).toLocaleString();
 }
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1600);}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{initAudio();sfx('click');if(state!=='home')toHome();else show(b.dataset.go);}));
@@ -750,6 +879,9 @@ $('bGacha').onclick=()=>{initAudio();sfx('click');show('gacha');};
 $('bHangar').onclick=()=>{initAudio();sfx('click');show('hangar');};
 $('bChallenge').onclick=()=>{initAudio();sfx('click');show('challenge');};
 $('bMedals').onclick=()=>{initAudio();sfx('click');show('medals');};
+$('bGuide').onclick=()=>{initAudio();sfx('click');show('guide');};
+$('bCode').onclick=()=>{initAudio();sfx('click');openCode();};
+$('bShop').onclick=()=>{sfx('click');openShop();};
 $('bPlay').onclick=()=>{initAudio();sfx('click');hardSel=false;curCh=Math.min(3,Math.max(0,(save.unlocked-1)/10|0));show('stages');};
 $('selBox').onclick=()=>{initAudio();sfx('click');show('hangar');};
 $('bOverGacha').onclick=()=>{sfx('click');toHome();show('gacha');};
@@ -766,13 +898,16 @@ $('g10').onclick=()=>doGacha(10);
 // ---------- plane drawing (shared) ----------
 function poly(c,pts,s){c.beginPath();c.moveTo(pts[0]*s,pts[1]*s);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i]*s,pts[i+1]*s);c.closePath();c.fill();}
 function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
-  const p=pl.pal,sp=pl.span||.62,wt=pl.wing||'normal';
+  let p=pl.pal;const sp=pl.span||.62,wt=pl.wing||'normal',pp=pl.parts||{};
+  if(pl.rainbow){const h=(t*90)%360;p=Object.assign({},p,{stripe:`hsl(${h},100%,62%)`,fin:`hsl(${(h+120)%360},90%,55%)`});}
+  const glow=pl.flame||p.glow;
   c.save();c.translate(x,y);c.rotate(bank);
+  if(pl.rainbow){const ag=c.createRadialGradient(0,0,.05*s,0,0,.9*s);ag.addColorStop(0,`hsla(${(t*90)%360},100%,70%,.35)`);ag.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=ag;c.beginPath();c.arc(0,0,.9*s,0,6.283);c.fill();}
   const pt=-pitch*.06,fl=flame?.9+Math.random()*.25:1;
   const nozX=pl.eng2?[-.06,.06]:[0];
   for(const nx of nozX){
     const eg=c.createRadialGradient(nx*s,0,0,nx*s,0,.28*s*fl);
-    eg.addColorStop(0,'rgba(255,255,255,.95)');eg.addColorStop(.25,`rgba(${p.glow},.8)`);eg.addColorStop(1,`rgba(${p.glow},0)`);
+    eg.addColorStop(0,'rgba(255,255,255,.95)');eg.addColorStop(.25,`rgba(${glow},.8)`);eg.addColorStop(1,`rgba(${glow},0)`);
     c.fillStyle=eg;c.beginPath();c.arc(nx*s,.01*s,.28*s*fl,0,6.283);c.fill();
   }
   // stabilizers
@@ -796,6 +931,12 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
     wing(-.14);
   }
   wing(0);
+  // ---- 翼パーツ ----
+  if(pp.wing==='w_tank'){for(const k of [-1,1]){c.fillStyle='#c8ccd2';c.beginPath();c.ellipse(k*sp*.42*s,(.09+dy*.42)*s,.045*s,.035*s,0,0,6.283);c.fill();c.fillStyle='#8a9098';c.fillRect((k*sp*.42-.045)*s,(.088+dy*.42)*s,.09*s,.008*s);}}
+  if(pp.wing==='w_missile'){for(const k of [-1,1])for(const f of [.32,.5,.68]){const mx=k*sp*f,my=.075+dy*f;c.fillStyle='#e8ecf0';c.beginPath();c.arc(mx*s,my*s,.024*s,0,6.283);c.fill();c.fillStyle='#e0302a';c.beginPath();c.arc(mx*s,my*s,.012*s,0,6.283);c.fill();}}
+  if(pp.wing==='w_ext'){c.fillStyle=p.stripe;for(const k of [-1,1])poly(c,[k*sp,-.0+dy,k*(sp+.015),-.0+dy,k*(sp+.015),-.1+dy,k*sp,-.08+dy],s);}
+  if(pp.wing==='w_blade'){const g2=`rgba(140,255,255,${.75+.25*Math.sin(t*10)})`;c.fillStyle=g2;for(const k of [-1,1])poly(c,[k*(sp-.03),-.015+pt*2+dy,k*(sp+.2),-.07+pt*2+dy,k*(sp+.16),-.02+pt*2+dy,k*(sp-.03),.04+pt*2+dy],s);
+    c.fillStyle='#fff';for(const k of [-1,1])poly(c,[k*(sp),.0+pt*2+dy,k*(sp+.17),-.06+pt*2+dy,k*(sp),.02+pt*2+dy],s);}
   // missiles
   c.fillStyle='#55606e';
   c.beginPath();c.arc(-sp*.55*s,(.07+dy*.55)*s,.025*s,0,6.283);c.arc(sp*.55*s,(.07+dy*.55)*s,.025*s,0,6.283);c.fill();
@@ -819,10 +960,18 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
   // canopy
   c.fillStyle=p.canopy;c.beginPath();c.ellipse(0,(-.085+pt)*s,.05*s,.032*s,0,0,6.283);c.fill();
   c.fillStyle='rgba(220,240,255,.7)';c.beginPath();c.ellipse(-.015*s,(-.095+pt)*s,.018*s,.01*s,0,0,6.283);c.fill();
+  // ---- 上部パーツ ----
+  if(pp.top==='t_cannon'){for(const k of [-1,1]){c.fillStyle='#3a3f48';c.fillRect((k*.06-.016)*s,(-.17+pt)*s,.032*s,.1*s);c.fillStyle='#1a1d22';c.beginPath();c.arc(k*.06*s,(-.17+pt)*s,.016*s,0,6.283);c.fill();c.fillStyle='#ffb040';c.beginPath();c.arc(k*.06*s,(-.17+pt)*s,.007*s,0,6.283);c.fill();}}
+  if(pp.top==='t_radar'){c.fillStyle='#5a6270';c.fillRect(-.008*s,(-.2+pt)*s,.016*s,.08*s);c.save();c.translate(0,(-.21+pt)*s);c.scale(1,.35);c.fillStyle='#d8dde4';c.beginPath();c.arc(0,0,.11*s,0,6.283);c.fill();
+    c.strokeStyle=p.stripe;c.lineWidth=.012*s;c.beginPath();c.arc(0,0,.11*s,t*2,t*2+1.5);c.stroke();c.restore();}
+  if(pp.top==='t_seeker'){c.strokeStyle='#c8ccd2';c.lineWidth=Math.max(1,.008*s);for(const k of [-1,1]){c.beginPath();c.moveTo(k*.03*s,(-.09+pt)*s);c.lineTo(k*.1*s,(-.27+pt)*s);c.stroke();
+    c.fillStyle=Math.floor(t*4)%2?'#ff4040':'#ffd040';c.beginPath();c.arc(k*.1*s,(-.27+pt)*s,.014*s,0,6.283);c.fill();}}
+  if(pp.top==='t_shield'){const r=.05*s*(1+.12*Math.sin(t*5));const sg=c.createRadialGradient(0,(-.17+pt)*s,0,0,(-.17+pt)*s,r*2);sg.addColorStop(0,'#fff');sg.addColorStop(.4,'rgba(120,230,255,.9)');sg.addColorStop(1,'rgba(120,230,255,0)');
+    c.fillStyle=sg;c.beginPath();c.arc(0,(-.17+pt)*s,r*2,0,6.283);c.fill();c.strokeStyle='rgba(160,240,255,.8)';c.lineWidth=Math.max(1,.006*s);c.beginPath();c.ellipse(0,(-.17+pt)*s,r*1.7,r*.6,t*1.5,0,6.283);c.stroke();}
   // nozzle(s)
   for(const nx of nozX){
     c.fillStyle='#3a3f48';c.beginPath();c.arc(nx*s,.01*s,.058*s,0,6.283);c.fill();
-    c.fillStyle=flame?`rgba(255,${150+Math.random()*80|0},60,1)`:'rgb(255,190,60)';c.beginPath();c.arc(nx*s,.01*s,.038*s*fl,0,6.283);c.fill();
+    c.fillStyle=pl.flame?`rgb(${pl.flame})`:flame?`rgba(255,${150+Math.random()*80|0},60,1)`:'rgb(255,190,60)';c.beginPath();c.arc(nx*s,.01*s,.038*s*fl,0,6.283);c.fill();
     c.fillStyle='#fff';c.beginPath();c.arc(nx*s,.01*s,.017*s,0,6.283);c.fill();
   }
   // wingtip lights
@@ -847,21 +996,25 @@ function statBar(label,v){return `<div class="stat"><i>${label}</i><div><b style
 function buildHangar(){
   const g=$('grid');g.innerHTML='';
   const ownedN=PLANES.filter(p=>save.owned[p.id]).length;
+  $('pcount').textContent=`所持パーツ ${PARTS.filter(x=>save.parts[x.id]).length} / ${PARTS.length}`;
   $('collect').textContent=`コレクション ${ownedN} / ${PLANES.length}　｜　タップで使用機体を選択・コインで強化`;
-  for(const p of PLANES){
-    const own=save.owned[p.id]>0,d=document.createElement('div'),st=pstat(p),lv=st.lv;
+  for(const bp of PLANES){
+    const own=save.owned[bp.id]>0;if(bp.secret&&!own&&!secretOpen())continue;
+    const p=own?effPlane(bp):bp,d=document.createElement('div'),st=pstat(p),lv=st.lv;
     d.className='hcard'+(own?'':' lock')+(save.sel===p.id?' sel':'');
     const abt=(p.ab||[]).map(a=>`<span class="abt" title="${ABDESC[a]}">${ABNAME[a]}</span>`).join('');
     d.innerHTML=`<canvas width="360" height="200"></canvas><span class="rar r${p.r}" style="position:absolute;left:14px;top:14px">${p.r}</span>${own?`<span class="cnt">Lv ${lv}${lv>=MAXLV?' MAX':''}</span>`:''}
       <div class="nm">${own?p.name:'？？？'}${save.sel===p.id?' <span class="rar" style="background:#ffd36b;color:#4a2100">使用中</span>':''}</div>
-      <div class="ds">${own?p.desc:'ガチャで入手できます'}</div>
+      <div class="ds">${own?p.desc:p.secret?'隠しボス「終焉龍ラグナ」を倒すと手に入る':'ガチャで入手できます'}</div>
       ${own&&abt?`<div class="abs">${abt}</div><div class="abd">${(p.ab||[]).map(a=>ABDESC[a]).join(' / ')}</div>`:''}
-      ${own?statBar('耐久',st.hp/11)+statBar('速度',p.spd/12.5)+statBar('連射',(.125-st.rate)/.07)+statBar('火力',(p.pow/3)*.7+(st.dmg-1)*.4)+statBar('ボム',p.bomb/6):''}
-      ${own?(lv<MAXLV?`<button class="btn up" data-up="${p.id}"><i class="ci"></i>${upCost(lv)} で強化</button>`:'<div class="maxl">強化MAX</div>'):''}`;
+      ${own?statBar('耐久',st.hp/11)+statBar('速度',st.spd/12.5)+statBar('連射',(.125-st.rate)/.07)+statBar('火力',(st.pow/3)*.7+(st.dmg-1)*.4)+statBar('ボム',st.bomb/6):''}
+      ${own&&p.parts&&Object.keys(p.parts).length?`<div class="ptags">${Object.values(p.parts).map(id=>`<span>${PTMAP[id].name}</span>`).join('')}</div>`:''}
+      ${own?`<div class="hbtns">${lv<MAXLV?`<button class="btn up" data-up="${p.id}"><i class="ci"></i>${upCost(lv)} で強化</button>`:'<div class="maxl">強化MAX</div>'}<button class="btn blue up" data-pt="${p.id}">🔧 パーツ</button></div>`:''}`;
     drawThumb(d.querySelector('canvas'),p,!own);
     if(own)d.onclick=()=>{save.sel=p.id;persist();sfx('click');buildHangar();toast(p.name+' を選択しました');};
     const ub=d.querySelector('[data-up]');
-    if(ub){ub.disabled=save.coins<upCost(lv);ub.onclick=ev=>{ev.stopPropagation();upgrade(p);};}
+    if(ub){ub.disabled=save.coins<upCost(lv);ub.onclick=ev=>{ev.stopPropagation();upgrade(bp);};}
+    const pb2=d.querySelector('[data-pt]');if(pb2)pb2.onclick=ev=>{ev.stopPropagation();sfx('click');openParts(bp);};
     g.appendChild(d);
   }
 }
@@ -925,6 +1078,156 @@ function showResults(out,best){
   $('closeM').onclick=()=>{m.classList.add('hide');m.innerHTML='';sfx('click');refreshCoins();};
 }
 
+// ---------- parts ----------
+function partDrop(){
+  if(Math.random()>=.25)return;
+  const left=PARTS.filter(x=>!save.parts[x.id]);
+  if(!left.length){save.coins+=500;medalQ.push(['（全パーツ所持のためコインに）',500,'パーツ発見！']);return;}
+  const w=x=>({N:6,R:4,SR:2,SSR:1})[x.r]||1;let tot=0;for(const x of left)tot+=w(x);
+  let r=Math.random()*tot,pick=left[0];for(const x of left){if((r-=w(x))<=0){pick=x;break;}}
+  save.parts[pick.id]=true;medalQ.push([`${pick.name}（${PSLOT[pick.slot]}）`,0,'パーツ発見！']);
+}
+function closeModal(){const m=$('modal');m.classList.add('hide');m.innerHTML='';m.onclick=null;refreshCoins();if(!$('hangar').classList.contains('hide'))buildHangar();if(!$('home').classList.contains('hide'))refreshHome();}
+function fxText(fx){const o=[];if(!fx)return '';
+  if(fx.dmg)o.push('火力+'+Math.round(fx.dmg*100)+'%');if(fx.hp)o.push('耐久+'+fx.hp);if(fx.spd)o.push('速度+'+fx.spd);if(fx.rate)o.push('連射+'+Math.round(fx.rate*100)+'%');
+  if(fx.pow)o.push('パワー+'+fx.pow);if(fx.bomb)o.push('ボム+'+fx.bomb);if(fx.inv)o.push('無敵+'+fx.inv+'秒');if(fx.ab)o.push(ABNAME[fx.ab]);return o.join('・');}
+let prevAnim=null;
+function animPreview(cvs,getPl){
+  cancelAnimationFrame(prevAnim);
+  const c=cvs.getContext('2d'),w=cvs.width,h=cvs.height;
+  const f=now=>{if(!cvs.isConnected)return;const t=now/1000,pl=getPl();
+    const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,RBG[pl.r][0]);g.addColorStop(1,RBG[pl.r][1]);c.fillStyle=g;c.fillRect(0,0,w,h);
+    drawPlane(c,w/2,h*.58+Math.sin(t*1.5)*4,w*.5,Math.sin(t*.8)*.18,0,pl,t,true);prevAnim=requestAnimationFrame(f);};
+  prevAnim=requestAnimationFrame(f);
+}
+function openParts(bp){
+  const m=$('modal');m.classList.remove('hide');m.onclick=null;
+  save.equip[bp.id]=save.equip[bp.id]||{};
+  const eq=save.equip[bp.id];
+  const draw=()=>{
+    const ep=effPlane(bp),st=pstat(ep);
+    let h=`<h2 style="margin:0 0 6px">パーツ装着</h2><div class="note" style="margin:0 0 8px">${bp.name}　｜　パーツを付けると見た目と性能が変わります</div>
+      <canvas id="ppv" width="520" height="260" class="ppv"></canvas>
+      <div class="pst">耐久 ${st.hp}　速度 ${st.spd.toFixed(1)}　火力 ×${st.dmg.toFixed(2)}　パワー ${st.pow}　ボム ${st.bomb}${ep.ab.length?'　｜　'+ep.ab.map(a=>ABNAME[a]).join('・'):''}</div><div class="slots">`;
+    for(const sl in PSLOT){
+      const own=PARTS.filter(x=>x.slot===sl&&save.parts[x.id]);
+      h+=`<div class="slotrow"><b>${PSLOT[sl]}</b><div class="opts"><button class="popt${!eq[sl]?' on':''}" data-s="${sl}" data-v="">なし</button>`;
+      for(const x of own)h+=`<button class="popt${eq[sl]===x.id?' on':''}" data-s="${sl}" data-v="${x.id}"><span class="rar r${x.r}">${x.r}</span>${x.name}<small>${fxText(x.fx)}</small></button>`;
+      if(!own.length)h+=`<span class="none">まだ持っていません（ショップかボスのドロップで入手）</span>`;
+      h+='</div></div>';
+    }
+    h+=`</div><div class="row" style="margin-top:12px"><button class="btn green" id="toShop">パーツショップへ</button><button class="btn gray" id="closeM">閉じる</button></div>`;
+    m.innerHTML=h;
+    animPreview($('ppv'),()=>effPlane(bp));
+    m.querySelectorAll('.popt').forEach(b=>b.onclick=()=>{sfx('item');const sl=b.dataset.s,v=b.dataset.v;if(v)eq[sl]=v;else delete eq[sl];persist();draw();});
+    $('closeM').onclick=()=>{sfx('click');closeModal();};
+    $('toShop').onclick=()=>{sfx('click');openShop();};
+  };
+  draw();
+}
+function openShop(){
+  const m=$('modal');m.classList.remove('hide');m.onclick=null;
+  const base=PMAP[save.sel];
+  const draw=()=>{
+    let h=`<h2 style="margin:0 0 4px">パーツショップ</h2><div class="note" style="margin:0 0 10px">見本は使用中の機体（${base.name}）に付けた姿です　｜　所持コイン <i class="ci"></i><b>${save.coins.toLocaleString()}</b></div><div class="shopgrid">`;
+    for(const x of PARTS){const own=!!save.parts[x.id];
+      h+=`<div class="pcard${own?' own':''}"><canvas width="300" height="170" data-pv="${x.id}"></canvas><div class="pn"><span class="rar r${x.r}">${x.r}</span>${x.name}<small>${PSLOT[x.slot]}</small></div>
+        <div class="pd">${x.desc}</div>${own?'<div class="owned">所持済み</div>':`<button class="btn up" data-buy="${x.id}"${save.coins<x.cost?' disabled':''}><i class="ci"></i>${x.cost.toLocaleString()} で購入</button>`}</div>`;}
+    h+=`</div><div class="row" style="margin-top:12px"><button class="btn blue" id="toEquip">${base.name} に装着する</button><button class="btn gray" id="closeM">閉じる</button></div>`;
+    m.innerHTML=h;
+    m.querySelectorAll('[data-pv]').forEach(cv2=>{const x=PTMAP[cv2.dataset.pv];const pl=effPlane(base,{[x.slot]:x.id});const c=cv2.getContext('2d');
+      const g=c.createLinearGradient(0,0,0,170);g.addColorStop(0,RBG[x.r==='N'?'N':x.r][0]);g.addColorStop(1,RBG[x.r][1]);c.fillStyle=g;c.fillRect(0,0,300,170);
+      drawPlane(c,150,100,150,-.12,0,pl,1,false);});
+    m.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=PTMAP[b.dataset.buy];if(save.coins<x.cost){toast('コインが足りません');return;}
+      save.coins-=x.cost;save.parts[x.id]=true;persist();sfx('fan1');toast(x.name+' を買いました！');checkMedals();draw();});
+    $('closeM').onclick=()=>{sfx('click');closeModal();};
+    $('toEquip').onclick=()=>{sfx('click');openParts(base);};
+  };
+  draw();
+}
+function showRagnarok(){
+  const p=PMAP.ragnarok,m=$('modal');m.classList.remove('hide');m.onclick=null;sfx('fan2');
+  m.innerHTML=`<div class="uuur-title">✦✦✦ UUUR 獲得 ✦✦✦</div><div class="card UUUR" style="width:min(360px,86vw)"><canvas id="rgv" width="520" height="300" style="width:100%"></canvas><span class="rar rUUUR">UUUR</span>
+    <div class="nm">${p.name}</div><div class="ex">${p.desc}</div><div class="abs" style="justify-content:center">${p.ab.map(a=>`<span class="abt">${ABNAME[a]}</span>`).join('')}</div></div>
+    <div class="row" style="margin-top:16px"><button class="btn pink" id="useR">この機体に乗る</button><button class="btn gray" id="closeM">閉じる</button></div>`;
+  animPreview($('rgv'),()=>effPlane(p));
+  $('useR').onclick=()=>{save.sel='ragnarok';persist();sfx('click');toast(p.name+' を選択しました');closeModal();};
+  $('closeM').onclick=()=>{sfx('click');closeModal();};
+}
+
+// ---------- codes ----------
+// コードは「大文字にして空白とハイフンを除いた文字列」のハッシュで照合
+const CODES={
+  'f93b100e275d491f':{t:'admin'},
+  '44087a3ddb988e2e':{t:'coin',v:3000,msg:'コイン 3,000 枚'},
+  'ae4ac4c1fb66700f':{t:'coin',v:1000,msg:'コイン 1,000 枚'},
+  '8bdfcd0f32d06cd9':{t:'parts',v:['w_missile','e_after'],msg:'パーツ「ミサイルポッド」「アフターバーナー」'},
+  '5ead5c2acb6081ed':{t:'parts',v:['p_gold'],msg:'パーツ「黄金塗装」'},
+  '58f86a7f03087622':{t:'ur',msg:'URの機体 1機'},
+};
+const normCode=v=>v.toUpperCase().replace(/[\s\-ー－_]/g,'').replace(/[Ａ-Ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+function openCode(){
+  const m=$('modal');m.classList.remove('hide');m.onclick=null;
+  m.innerHTML=`<h2 style="margin:0 0 8px">コード入力</h2><div class="note" style="margin:0 0 12px">シリアルコードを入力すると、プレゼントがもらえます（1つのコードにつき1回）</div>
+    <input id="codeIn" class="codein" placeholder="例：XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div id="codeMsg" class="codemsg"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="codeGo">決定</button>${save.admin?'<button class="btn green" id="adm">管理者メニュー</button>':''}<button class="btn gray" id="closeM">閉じる</button></div>`;
+  const inp=$('codeIn');setTimeout(()=>inp.focus(),50);
+  const msg=(t,ok)=>{const e=$('codeMsg');e.textContent=t;e.className='codemsg '+(ok?'ok':'ng');};
+  const go=()=>{
+    const v=normCode(inp.value);if(!v){msg('コードを入力してください');return;}
+    const hc=hcode(v),c=CODES[hc];
+    if(!c){sfx('hurt');msg('コードが正しくありません');return;}
+    if(c.t==='admin'){save.admin=true;persist();sfx('fan2');openAdmin();return;}
+    if(save.redeemed[hc]){msg('このコードはもう使われています');return;}
+    save.redeemed[hc]=Date.now();
+    let got=c.msg;
+    if(c.t==='coin')save.coins+=c.v;
+    else if(c.t==='parts')c.v.forEach(id=>save.parts[id]=true);
+    else if(c.t==='ur'){const pool=PLANES.filter(p=>p.r==='UR'),p=pool[Math.random()*pool.length|0];if(save.owned[p.id]&&plv(p.id)<MAXLV)save.lv[p.id]=plv(p.id)+1;save.owned[p.id]=(save.owned[p.id]||0)+1;got=`UR「${p.name}」`;}
+    persist();checkMedals();refreshCoins();sfx('fan1');msg('🎁 '+got+' を受け取りました！',true);inp.value='';
+  };
+  $('codeGo').onclick=go;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go();};
+  if($('adm'))$('adm').onclick=()=>{sfx('click');openAdmin();};
+  $('closeM').onclick=()=>{sfx('click');closeModal();};
+}
+function openAdmin(){
+  const m=$('modal');m.classList.remove('hide');m.onclick=null;let resetArm=false;
+  const draw=()=>{
+    m.innerHTML=`<h2 style="margin:0 0 4px;color:#7fffb0">管理者メニュー</h2><div class="note" style="margin:0 0 12px">テスト用の機能です。累計スコア ${(save.totalScore||0).toLocaleString()}　｜　コイン ${save.coins.toLocaleString()}</div>
+    <div class="admgrid">
+      <button class="btn" data-a="coin">コイン +100,000</button>
+      <button class="btn pink" data-a="planes">全機体を入手（UUURも）</button>
+      <button class="btn blue" data-a="lv">全機体を Lv10 に</button>
+      <button class="btn green" data-a="parts">全パーツを入手</button>
+      <button class="btn blue" data-a="stages">全ステージ解放（ハード含む）</button>
+      <button class="btn pink" data-a="score">累計スコア +1億</button>
+      <button class="btn ${save.adminGod?'green':'gray'}" data-a="god">無敵モード：${save.adminGod?'ON':'OFF'}</button>
+      <button class="btn gray" data-a="secret">隠しボスにすぐ挑戦</button>
+      <button class="btn gray" data-a="out">管理者モードを終了</button>
+      <button class="btn danger" data-a="reset">${resetArm?'本当にリセットする？（もう一度押す）':'セーブデータをリセット'}</button>
+    </div><div class="row" style="margin-top:14px"><button class="btn gray" id="closeM">閉じる</button></div>`;
+    m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      const a=b.dataset.a;sfx('item');
+      if(a==='coin')save.coins+=100000;
+      else if(a==='planes')PLANES.forEach(p=>save.owned[p.id]=Math.max(1,save.owned[p.id]||0));
+      else if(a==='lv')PLANES.forEach(p=>{if(save.owned[p.id])save.lv[p.id]=MAXLV;});
+      else if(a==='parts')PARTS.forEach(x=>save.parts[x.id]=true);
+      else if(a==='stages'){save.unlocked=NST;save.hunlocked=NST;save.allClear=true;}
+      else if(a==='score')save.totalScore=(save.totalScore||0)+1e8;
+      else if(a==='god')save.adminGod=!save.adminGod;
+      else if(a==='secret'){persist();closeModal();start(NST-1,'secret');return;}
+      else if(a==='out'){save.admin=false;save.adminGod=false;persist();toast('管理者モードを終了しました');closeModal();return;}
+      else if(a==='reset'){if(!resetArm){resetArm=true;draw();return;}
+        try{localStorage.removeItem('skystriker_save');}catch(e){}save=JSON.parse(JSON.stringify(SAVE_DEF));persist();toast('セーブデータをリセットしました');closeModal();show('home');return;}
+      if(a!=='reset')resetArm=false;
+      persist();checkMedals();refreshCoins();toast('実行しました');draw();
+    });
+    $('closeM').onclick=()=>{sfx('click');closeModal();};
+  };
+  draw();
+}
+
 // ---------- input ----------
 const keys={};let drag=null,lastTap=0;
 addEventListener('keydown',e=>{
@@ -953,13 +1256,22 @@ function setPause(v){if(state!=='play'||P.dead)return;paused=v;show(v?'pause':nu
 // ---------- stages / modes ----------
 let stageIdx=0,runStart=0,stageT=0,boss=null,clearT=0,warnT=0,clears=0,allClear=false,lightT=0,bolt=null;
 let mode='story',hardSel=false,curCh=0,wave=0,rushCh=0,rushPos=0,rushTime=0,dmgTaken=0,radio=null;
-const STAGE=()=>STAGES[stageIdx];
+const STAGE=()=>mode==='secret'?SECRET_STAGE:STAGES[stageIdx];
+const SECRET_NEED=100000000;
+function secretOpen(){return (save.totalScore||0)>=SECRET_NEED||save.secretBeat;}
+function bankScore(){
+  if(!P||P.banked||score<=0)return;P.banked=true;
+  const was=secretOpen();save.totalScore=(save.totalScore||0)+score;
+  if(!was&&secretOpen()){medalQ.push(['隠しボスが目覚めた… チャレンジ画面へ！',0,'⚠ 累計スコア1億 突破！']);}
+  persist();
+}
 if(save.allClear===undefined)save.allClear=false;
 if(save.hardAll===undefined)save.hardAll=false;
 const NST=STAGES.length;
 
 function diffLevel(){
   if(mode==='endless')return 1+wave*.55;
+  if(mode==='secret')return 16;
   const base=1+stageIdx*.3;
   return mode==='hard'?base*1.2+3:base;
 }
@@ -1011,6 +1323,14 @@ function buildChallenge(){
   add(`<h3>ハードモード</h3><p>敵が強くなった全40ステージ。コインは2倍！ ステージ選択画面で切り替えられます。</p>
     <div class="rec">進行：STAGE ${Math.min(NST,save.hunlocked)} / ${NST}${save.hardAll?'　制覇済み！':''}</div>
     ${save.allClear?'<button class="btn blue" data-m="hard">ハードのステージ選択へ</button>':'<div class="lk">全40ステージクリアで解放</div>'}`,save.allClear?'':'lock');
+  // secret boss
+  const tot=save.totalScore||0,open=secretOpen(),pc=Math.min(100,tot/SECRET_NEED*100);
+  add(`<h3 class="sech">${open?'隠しボス「終焉龍ラグナ」':'？？？'}</h3>
+    <p>${open?'すべての空を超えた先に待つ、最強の龍。倒せば最強の機体 <b class="rar rUUUR">UUUR</b>「ラグナロク・ゼロ」が手に入る。<br>※めちゃくちゃ難しいです':'累計スコアが <b>1億</b> に達すると、何かが目覚める…'}</p>
+    <div class="secbar"><b style="width:${pc}%"></b></div>
+    <div class="rec">累計スコア ${tot.toLocaleString()} / ${SECRET_NEED.toLocaleString()}${save.secretBeat?'　撃破済み！':''}</div>
+    ${open?'<button class="btn secbtn" data-m="secret">挑戦する</button>':'<div class="lk">累計スコア1億で解放（どのモードのスコアも加算）</div>'}`,'secret'+(open?'':' lock'));
+  g.querySelectorAll('[data-m="secret"]').forEach(b=>b.onclick=()=>start(NST-1,'secret'));
   g.querySelectorAll('[data-m="endless"]').forEach(b=>b.onclick=()=>start(0,'endless'));
   g.querySelectorAll('[data-m="hard"]').forEach(b=>b.onclick=()=>{hardSel=true;curCh=0;show('stages');});
   g.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>start(+b.dataset.r*10,'rush'));
@@ -1037,7 +1357,7 @@ const MEDALS=[
  ['s120','星の王','通常ステージの★をすべて集める（120個）',()=>{let n=0;for(let i=0;i<NST;i++)n+=starsOf(i,false);return n>=120;},2000],
  ['c10','コレクター','機体を10種類集める',()=>PLANES.filter(p=>save.owned[p.id]).length>=10,300],
  ['c25','格納庫の主','機体を25種類集める',()=>PLANES.filter(p=>save.owned[p.id]).length>=25,800],
- ['call','全機コンプリート','全39機を集める',()=>PLANES.every(p=>save.owned[p.id]),3000],
+ ['call','全機コンプリート','ガチャの全39機を集める',()=>PLANES.every(p=>p.secret||save.owned[p.id]),3000],
  ['ur','伝説との出会い','URの機体を手に入れる',()=>PLANES.some(p=>p.r==='UR'&&save.owned[p.id]),500],
  ['lv10','職人の技','1機をLv10まで強化',()=>Object.values(save.lv).some(v=>v>=10),500],
  ['g100','ガチャマスター','ガチャを合計100回引く',()=>save.stats.gacha>=100,300],
@@ -1045,6 +1365,10 @@ const MEDALS=[
  ['e30','無限の翼','エンドレスでWave30に到達',()=>save.endBest.wave>=30,1500],
  ['r1','ボスラッシュ制覇','どれか1章のボスラッシュをクリア',()=>Object.keys(save.rushBest).length>=1,800],
  ['rall','全ボス制圧','全4章のボスラッシュをクリア',()=>Object.keys(save.rushBest).length>=4,2500],
+ ['tot1e8','億の翼','累計スコア1億に到達',()=>(save.totalScore||0)>=1e8,5000],
+ ['ragna','終焉を討つ者','隠しボス「終焉龍ラグナ」を倒す',()=>!!save.secretBeat,10000],
+ ['part1','メカニック','パーツを1つ手に入れる',()=>PARTS.some(x=>save.parts[x.id]),200],
+ ['partall','パーツコレクター','全パーツを集める',()=>PARTS.every(x=>save.parts[x.id]),3000],
 ];
 let medalQ=[],medalShowing=false;
 function checkMedals(){
@@ -1057,8 +1381,8 @@ function checkMedals(){
 }
 function showMedalQ(){
   if(medalShowing||!medalQ.length)return;
-  const [name,rw]=medalQ.shift();medalShowing=true;
-  const e=$('medalPop');e.innerHTML=`<b>勲章獲得！</b> ${name}　<i class="ci"></i>+${rw}`;e.classList.add('on');sfx('fan1');
+  const [name,rw,title]=medalQ.shift();medalShowing=true;
+  const e=$('medalPop');e.innerHTML=`<b>${title||'勲章獲得！'}</b> ${name}${rw?`　<i class="ci"></i>+${rw}`:''}`;e.classList.add('on');sfx('fan1');
   setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{medalShowing=false;showMedalQ();},400);},2600);
 }
 function buildMedals(){
@@ -1123,6 +1447,7 @@ function beginStage(i){
   stageIdx=i;level=diffLevel();stageT=0;clearT=0;warnT=0;spawnT=1.5;dmgTaken=0;radio=null;
   resetWorld();
   if(mode==='endless')banner={text:'WAVE '+wave,sub:STAGE().name,t:2.6};
+  else if(mode==='secret'){stageT=STAGE().dur;banner={text:'SECRET BOSS',sub:'終焉の空 ― '+STAGE().boss,t:3,warn:true};}
   else if(mode==='rush'){stageT=STAGE().dur;banner={text:'BOSS '+(rushPos+1)+' / 10',sub:STAGE().boss,t:2.2};}
   else banner={text:(mode==='hard'?'HARD ':'')+'STAGE '+(i+1),sub:STAGE().name,t:2.6};
 }
@@ -1134,7 +1459,7 @@ function start(i,m){
   if(mode==='story'||mode==='hard'){save.lastStage=i;}
   save.stats.plays++;persist();
   const pl=plane(),ps=pstat(pl);
-  P={x:0,y:0,vx:0,vy:0,bank:0,pitch:0,hp:ps.hp,maxhp:ps.hp,inv:2,fireT:0,power:ps.pow,basePow:ps.pow,bombs:pl.bomb,dead:false,pl,ps,
+  P={x:0,y:0,vx:0,vy:0,bank:0,pitch:0,hp:ps.hp,maxhp:ps.hp,inv:2,fireT:0,power:ps.pow,basePow:ps.pow,bombs:ps.bomb,dead:false,pl,ps,banked:false,
      shield:hasAb(pl,'shield'),shieldT:0,regenT:0};
   score=0;kills=0;clears=0;allClear=false;T=0;shake=0;flash=0;parts=[];
   if(mode==='endless'){wave=1;i=Math.random()*Math.min(NST,save.unlocked)|0;}
@@ -1146,11 +1471,13 @@ function start(i,m){
   paused=false;
 }
 function recordEndless(){if(mode==='endless'&&(wave>save.endBest.wave||(wave===save.endBest.wave&&score>save.endBest.score))){save.endBest={wave,score};persist();checkMedals();}}
-function toHome(){recordEndless();state='home';paused=false;P=null;mode='story';stageIdx=save.lastStage||0;resetWorld();parts=[];$('story').classList.add('hide');show('home');}
+function toHome(){bankScore();recordEndless();state='home';paused=false;P=null;mode='story';stageIdx=save.lastStage||0;resetWorld();parts=[];$('story').classList.add('hide');show('home');}
 function gameOver(clear){
   state='over';
   let earned=Math.floor(score/40)+kills+clears*60;
   if(mode==='hard')earned*=2;
+  if(mode==='secret'&&clear)earned+=30000;
+  bankScore();
   save.coins+=earned;
   const newHi=score>save.hi;if(newHi)save.hi=score;
   recordEndless();
@@ -1159,15 +1486,16 @@ function gameOver(clear){
   setTimeout(()=>{
     if(state!=='over')return;
     const st=STAGE();
-    let title=clear?'ALL CLEAR!':'GAME OVER',info;
+    let title=clear?(mode==='secret'?'LEGEND DEFEATED':'ALL CLEAR!'):'GAME OVER',info;
     if(mode==='endless')info=`到達 Wave ${wave}　／　撃墜数 ${kills}　／　最高 Wave ${save.endBest.wave}`;
+    else if(mode==='secret')info=clear?'終焉龍ラグナを撃破！ UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナに敗れた…　何度でも挑戦できます';
     else if(mode==='rush')info=clear?`第${rushCh+1}章ボスラッシュ制覇！　タイム ${fmtT(rushTime)}　／　ベスト ${fmtT(save.rushBest[rushCh])}`:`ボス ${rushPos+1} / 10「${st.boss}」で撃墜`;
     else info=clear?(mode==='hard'?'ハードモード全40ステージ制覇！':'全40ステージ制覇！ ハードモードが解放されました')+`　撃墜数 ${kills}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}「${st.name}」で撃墜　／　撃墜数 ${kills}　／　クリア ${clears}`;
     $('oTitle').textContent=title;
     $('oScore').textContent=score.toLocaleString();
     $('oHi').classList.toggle('hide',!newHi);
     $('oInfo').textContent=info;
-    $('oCoin').textContent=earned.toLocaleString()+(mode==='hard'?'（ハード2倍）':'');
+    $('oCoin').textContent=earned.toLocaleString()+(mode==='hard'?'（ハード2倍）':mode==='secret'&&clear?'（撃破ボーナス込み）':'');
     $('bRetry').textContent=mode==='story'||mode==='hard'?(clear?'もう一度':'このステージから再挑戦'):'もう一度';
     show('over');
   },clear?2200:1300);
@@ -1226,16 +1554,18 @@ function spawnBoss(){
   let hp=(80+stageIdx*20)*hpMul();
   if(mode==='endless')hp=(80+wave*22)*1;
   if(STAGE().final)hp*=1.6;
+  if(mode==='secret')hp=4500;
   boss={x:0,y:-1,z:FAR+6,t:0,hp,mhp:hp,hitT:0,pat:0,patT:0,fireT:2,ang:0,dying:0,boomT:0,phase:1,shape:STAGE().bshape||'wing'};
-  const line=STORY.boss[stageIdx];
+  const line=mode==='secret'?'…よくぞここまで来た。だが、空はここで終わる。':STORY.boss[stageIdx];
   if(line&&mode!=='hard')radio={who:STAGE().boss,text:line,t:4};
 }
 function bossFire(b,dt){
   const st=STAGE(),pats=st.pats,rage=b.hp<b.mhp*.5;
   b.patT+=dt;
-  if(b.patT>(rage?2.4:3.2)){b.patT=0;b.pat=(b.pat+1)%pats.length;b.fireT=.6;}
+  const sec=mode==='secret';
+  if(b.patT>(sec?(b.phase===3?1.4:1.9):rage?2.4:3.2)){b.patT=0;b.pat=sec?(Math.random()*pats.length|0):(b.pat+1)%pats.length;b.fireT=sec?.3:.6;}
   b.fireT-=dt;if(b.fireT>0)return;
-  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1);
+  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):mode==='secret'?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?3+b.phase:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.7:1);
   switch(p){
     case 'aim':for(let i=-1;i<=1;i++)shoot(sx+i*1.6,sy+.3,sz,P.x+i*.5,P.y,sp+4);b.fireT=.5*m;break;
     case 'fan':for(let i=-3;i<=3;i++)shoot(sx,sy+.2,sz,P.x+i*1.3,P.y+Math.abs(i)*.15,sp);b.fireT=1*m;break;
@@ -1266,9 +1596,20 @@ function updateBoss(dt){
   }
   if(b.z>17)b.z-=14*dt;
   const sw=b.shape==='ship'?2.2:3;
-  b.x=Math.sin(b.t*.5)*sw;b.y=-1+Math.sin(b.t*.8)*.9;
+  if(mode==='secret'){b.x=Math.sin(b.t*.7)*3.3+Math.sin(b.t*1.9)*.6;b.y=-1+Math.sin(b.t*1.1)*1.1;}
+  else{b.x=Math.sin(b.t*.5)*sw;b.y=-1+Math.sin(b.t*.8)*.9;}
+  if(mode==='secret'){
+    const np=b.hp<b.mhp*.33?3:b.hp<b.mhp*.66?2:1;
+    if(np>b.phase){b.phase=np;flash=1;shake=.9;eb.length=0;sfx('bomb');
+      radio={who:'終焉龍ラグナ',text:np===2?'ほう…少しはやるようだな。本気を出そう。':'グオオオ…！ すべてを焼き尽くしてくれる！！',t:3.5};
+      banner={text:'PHASE '+np,sub:np===3?'最終形態':'',t:2,warn:true};}
+  }
   if(STAGE().final&&b.phase===1&&b.hp<b.mhp*.5){b.phase=2;flash=1;shake=.8;eb.length=0;radio={who:'ヴォイド',text:'まだだ…！ 真の虚無を見せてやろう！',t:3.5};sfx('bomb');}
-  if(b.z<34&&!P.dead)bossFire(b,dt*(b.phase===2?1.3:1));
+  if(b.z<34&&!P.dead){
+    if(mode==='secret'){bossFire(b,dt*(b.phase===3?1.9:b.phase===2?1.55:1.25));
+      if(b.phase===3){b.t2=(b.t2||0)+dt;if(b.t2>.9){b.t2=0;for(let i=-2;i<=2;i++)shoot(b.x,b.y,b.z-1.2,P.x+i*.9,P.y,30);}}}
+    else bossFire(b,dt*(b.phase===2?1.3:1));
+  }
   for(const bl of pb){
     if(bl.dead)continue;
     if(Math.abs(bl.z-b.z)<2.8&&Math.abs(bl.x-b.x)<2.4&&Math.abs(bl.y-b.y)<1.15){
@@ -1289,11 +1630,17 @@ function stageClear(){
     save.stats.clears++;
     banner={text:stageIdx===NST-1?'ALL CLEAR!':'STAGE CLEAR!',sub:'★'.repeat(sn)+'☆'.repeat(3-sn)+'　BONUS +'+bonus.toLocaleString(),t:3.6};
   }else if(mode==='endless'){banner={text:'WAVE CLEAR!',sub:'BONUS +'+bonus.toLocaleString(),t:3};}
+  else if(mode==='secret'){
+    const first=!save.owned.ragnarok;save.secretBeat=true;save.owned.ragnarok=(save.owned.ragnarok||0)+1;
+    banner={text:'LEGEND DEFEATED',sub:first?'UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナ 撃破！',t:3.6};clearT=4;
+  }
   else banner={text:'BOSS DOWN!',sub:(rushPos+1)+' / 10',t:2};
+  if(mode!=='secret')partDrop();
   persist();checkMedals();
   sfx('fan2');
 }
 function afterClear(){
+  if(mode==='secret'){allClear=true;P.dead=true;gameOver(true);setTimeout(showRagnarok,900);return;}
   if(mode==='endless'){wave++;flash=1;beginStage(Math.random()*Math.min(NST,save.unlocked)|0);return;}
   if(mode==='rush'){
     rushPos++;
@@ -1323,7 +1670,7 @@ function bomb(){
   eb.length=0;
 }
 function hurt(){
-  if(P.inv>0||P.dead||clearT>0)return;
+  if(P.inv>0||P.dead||clearT>0||save.adminGod)return;
   if(P.shield){P.shield=false;P.shieldT=15;P.inv=.8;sfx('hit');flash=.3;explode(P.x,P.y,PZ+.5,8,false);return;}
   P.hp--;dmgTaken++;P.inv=P.ps.inv;shake=.5;sfx('hurt');explode(P.x,P.y,PZ+.5,12,false);
   if(P.power>P.basePow)P.power--;
@@ -1505,7 +1852,7 @@ function updateHome(dt){
 
 // ---------- render ----------
 function proj(x,y,z){const s=F/z;return{x:W/2+(x-cam.x)*s,y:CY+(y-cam.y)*s,s};}
-const fogA=z=>{const st=STAGES[stageIdx];return clamp((FAR-z)/(st&&st.fog||14),0,1);};
+const fogA=z=>{const st=STAGE();return clamp((FAR-z)/(st&&st.fog||14),0,1);};
 
 function drawPlanet(st){
   const pc=st.planet||['#c58aff','#6a2fb0','#1a0838',1];
@@ -1848,12 +2195,31 @@ function drawCore(s,c1,c2,b){
   const eg=ctx.createRadialGradient(0,0,0,0,0,.16*s);eg.addColorStop(0,'#fff');eg.addColorStop(.4,`rgba(255,${60+pulse*140|0},${b.phase===2?255:80},1)`);eg.addColorStop(1,'rgba(255,40,40,0)');
   ctx.fillStyle=eg;ctx.beginPath();ctx.arc(0,0,.16*s,0,6.283);ctx.fill();
 }
+function drawDragon(s,c1,c2,b){
+  const fl=Math.sin(b.t*3)*.12,ph=b.phase||1;
+  for(const k of [-1,1]){
+    ctx.fillStyle=c1;ctx.beginPath();ctx.moveTo(k*.15*s,-.05*s);ctx.lineTo(k*.55*s,(-.45-fl)*s);ctx.lineTo(k*1.15*s,(-.3-fl*1.5)*s);
+    ctx.lineTo(k*.95*s,(-.05-fl)*s);ctx.lineTo(k*1.05*s,(.12-fl*.5)*s);ctx.lineTo(k*.7*s,(.05)*s);ctx.lineTo(k*.75*s,.22*s);ctx.lineTo(k*.4*s,.12*s);ctx.lineTo(k*.15*s,.1*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=c2;ctx.lineWidth=Math.max(1.5,.018*s);ctx.beginPath();
+    for(const [tx,ty] of [[1.15,-.3-fl*1.5],[.95,-.05-fl],[1.05,.12-fl*.5],[.75,.22]]){ctx.moveTo(k*.2*s,0);ctx.lineTo(k*tx*s,ty*s);}ctx.stroke();
+  }
+  ctx.fillStyle=c1;ctx.beginPath();ctx.ellipse(0,.02*s,.2*s,.24*s,0,0,6.283);ctx.fill();
+  ctx.fillStyle=c2;for(let i=0;i<4;i++){poly(ctx,[-.03,-.2+i*.1,0,-.27+i*.1,.03,-.2+i*.1],s);}
+  ctx.fillStyle=c1;ctx.beginPath();ctx.ellipse(0,-.27*s,.13*s,.1*s,0,0,6.283);ctx.fill();
+  ctx.fillStyle='#e8d8c0';poly(ctx,[-.09,-.32,-.2,-.5,-.06,-.36],s);poly(ctx,[.09,-.32,.2,-.5,.06,-.36],s);
+  const pulse=.5+.5*Math.sin(b.t*8),ec=ph===3?'255,255,120':ph===2?'255,140,40':'255,40,40';
+  ctx.fillStyle=`rgba(${ec},${.7+.3*pulse})`;ctx.beginPath();ctx.arc(-.05*s,-.28*s,.025*s,0,6.283);ctx.arc(.05*s,-.28*s,.025*s,0,6.283);ctx.fill();
+  const g=ctx.createRadialGradient(0,.05*s,0,0,.05*s,.15*s);g.addColorStop(0,'#fff');g.addColorStop(.35,`rgba(${ec},1)`);g.addColorStop(1,`rgba(${ec},0)`);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,.05*s,.15*s*(1+.15*pulse),0,6.283);ctx.fill();
+  if(ph>=2){ctx.strokeStyle=`rgba(${ec},.5)`;ctx.lineWidth=Math.max(2,.02*s);ctx.beginPath();ctx.ellipse(0,0,(1+.1*pulse)*s,.32*s,b.t,0,6.283);ctx.stroke();}
+}
 function drawBoss(b){
   const p=proj(b.x,b.y,b.z),s=p.s*3.2;
   const [c1,c2]=b.hitT>0?['#ffffff','#dddddd']:STAGE().bcol;
   ctx.globalAlpha=fogA(b.z);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(b.t*.5)*.08+(b.dying>0?Math.sin(b.t*20)*.05:0));
-  if(b.shape==='core'){drawCore(s,c1,c2,b);}
+  if(b.shape==='dragon'){drawDragon(s,c1,c2,b);}
+  else if(b.shape==='core'){drawCore(s,c1,c2,b);}
   else if(b.shape==='saucer'){
     ctx.fillStyle=c2;ctx.beginPath();ctx.ellipse(0,.06*s,.85*s,.14*s,0,0,6.283);ctx.fill();
     ctx.fillStyle=c1;ctx.beginPath();ctx.ellipse(0,.02*s,.85*s,.12*s,0,0,6.283);ctx.fill();
@@ -1965,10 +2331,11 @@ function drawHUD(){
   ctx.textAlign='left';
   txt('SCORE '+score.toLocaleString(),14,12);
   const st=STAGE();
-  const label=mode==='endless'?`WAVE ${wave}  ${st.name}`:mode==='rush'?`BOSS RUSH ${Math.min(10,rushPos+1)}/10  ${fmtT(rushTime)}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}  ${st.name}`;
-  txt(label,14,12+fs*1.3,mode==='hard'?'#ff8a8a':'#ffd36b');
+  const label=mode==='secret'?`★ SECRET  ${st.name}`:mode==='endless'?`WAVE ${wave}  ${st.name}`:mode==='rush'?`BOSS RUSH ${Math.min(10,rushPos+1)}/10  ${fmtT(rushTime)}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}  ${st.name}`;
+  txt(label,14,12+fs*1.3,mode==='hard'||mode==='secret'?'#ff8a8a':'#ffd36b');
+  if(save.adminGod){ctx.font=`bold ${fs*.7}px system-ui,sans-serif`;txt('管理者：無敵モード',14,12+fs*2.6+14,'#7fffb0');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
   const bw=Math.min(200,W*.3),by0=12+fs*2.6+4,dur=mode==='endless'?30:st.dur;
-  if(mode!=='rush'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(14,by0,bw,6);
+  if(mode!=='rush'&&mode!=='secret'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(14,by0,bw,6);
     ctx.fillStyle=boss||clearT>0||stageT>=dur?'#ff5a5a':'#ffd36b';ctx.fillRect(14,by0,bw*Math.min(1,stageT/dur),6);}
   ctx.textAlign='right';txt('HI '+Math.max(save.hi,score).toLocaleString(),W-14,12);
   txt('PWR '+'▮'.repeat(P.power)+'▯'.repeat(3-P.power),W-14,12+fs*1.3,'#7fd2ff');
@@ -1985,7 +2352,7 @@ function drawHUD(){
   ctx.font=`bold ${fs*.75}px system-ui,sans-serif`;txt(P.pl.name+'  Lv'+P.ps.lv,W-14,by-fs*1.1,'rgba(255,255,255,.8)');
   if(boss&&boss.z<FAR){
     const w=Math.min(W*.6,520),x=W/2-w/2,y=62;
-    ctx.textAlign='center';ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt('BOSS  '+st.boss,W/2,y-fs*.95,'#ff8a8a');
+    ctx.textAlign='center';ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt('BOSS  '+st.boss+(mode==='secret'?'  PHASE '+boss.phase+'/3':''),W/2,y-fs*.95,'#ff8a8a');
     ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-2,y-2,w+4,12);
     const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#ff3a3a');g.addColorStop(1,'#ffb03a');
     ctx.fillStyle=g;ctx.fillRect(x,y,w*Math.max(0,boss.hp)/boss.mhp,8);
