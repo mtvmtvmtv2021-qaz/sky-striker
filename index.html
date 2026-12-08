@@ -1471,13 +1471,24 @@ function start(i,m){
   paused=false;
 }
 function recordEndless(){if(mode==='endless'&&(wave>save.endBest.wave||(wave===save.endBest.wave&&score>save.endBest.score))){save.endBest={wave,score};persist();checkMedals();}}
-function toHome(){bankScore();recordEndless();state='home';paused=false;P=null;mode='story';stageIdx=save.lastStage||0;resetWorld();parts=[];$('story').classList.add('hide');show('home');}
+// 途中でやめたときもコインを渡す
+function payQuit(){
+  if(!P||P.paid||(state!=='play'&&state!=='story'))return 0;
+  P.paid=true;
+  let earned=Math.floor(score/40)+kills+clears*60;
+  if(mode==='hard')earned*=2;
+  if(earned<=0)return 0;
+  save.coins+=earned;persist();return earned;
+}
+function toHome(){const qc=payQuit();bankScore();recordEndless();state='home';paused=false;P=null;mode='story';stageIdx=save.lastStage||0;resetWorld();parts=[];$('story').classList.add('hide');show('home');
+  if(qc>0){sfx('item');toast('途中でやめたので コイン +'+qc.toLocaleString()+' を獲得！');}}
 function gameOver(clear){
   state='over';
   let earned=Math.floor(score/40)+kills+clears*60;
   if(mode==='hard')earned*=2;
   if(mode==='secret'&&clear)earned+=30000;
   bankScore();
+  if(P)P.paid=true;
   save.coins+=earned;
   const newHi=score>save.hi;if(newHi)save.hi=score;
   recordEndless();
