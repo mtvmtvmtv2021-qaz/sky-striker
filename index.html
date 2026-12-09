@@ -236,6 +236,14 @@ button{font:inherit;cursor:pointer;border:none}
 .evrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.evrow canvas{width:min(300px,40vw);border-radius:10px}.evar{font-size:30px;color:#ffd36b}
 .evtb{margin:10px auto 0;border-collapse:collapse;font-size:15px}.evtb td{padding:3px 10px;text-align:center}.evtb td:first-child{color:#9ad8ff;text-align:left}
 .hbtns .btn{white-space:nowrap;font-size:13px;padding-left:4px;padding-right:4px}
+#ultBtn{position:fixed;right:14px;bottom:90px;width:64px;height:64px;border-radius:50%;background:radial-gradient(#fff6b0,#ff9a1a);color:#4a1a00;font-weight:900;font-size:15px;z-index:3;box-shadow:0 0 18px rgba(255,200,60,.8);border:2px solid #fff}
+.labtabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}.labtabs button{padding:7px 12px;border-radius:10px;border:2px solid #3a4a6a;background:#16223a;color:#fff;font-weight:bold;font-size:14px;cursor:pointer}.labtabs button.on{border-color:#ffd36b;background:#3a2e10}
+.labgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(860px,94vw)}.labitem{background:rgba(10,22,45,.92);border:2px solid #3a4a6a;border-radius:12px;padding:10px;text-align:left}.labitem.max{border-color:#ffd36b}
+.labitem b{font-size:15px}.labitem p{margin:4px 0 8px;font-size:12px;opacity:.85;line-height:1.4}.labitem .lvb{color:#9ad8ff;font-size:12px}.labitem .btn{font-size:14px;padding:8px 10px;width:100%}
+@media(max-width:620px){.labgrid{grid-template-columns:1fr}}
+body.gold-home #home{background:radial-gradient(ellipse at center,rgba(90,65,0,.35),rgba(30,18,0,.88))}body.gold-home #home h1{filter:drop-shadow(0 4px 0 #6a4a00) drop-shadow(0 0 18px rgba(255,210,80,.8))}
+body.gold-hangar #hangar{background:linear-gradient(rgba(60,42,0,.86),rgba(18,10,0,.94))}body.gold-hangar #hangar .card{border-color:#c8a030}
+body.gold-ui .btn{outline:2px solid #ffd040;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -257,6 +265,7 @@ button{font:inherit;cursor:pointer;border:none}
       <button class="btn gray" id="bMedals">勲章</button>
       <button class="btn gray" id="bCode">コード入力</button>
       <button class="btn gray" id="bSecret">ひみつ</button>
+      <button class="btn pink" id="bLab">強化センター</button>
     </div>
   </div>
   <div class="ovline">ハイスコア <b id="hiV" style="color:#ffd36b">0</b>　累計スコア <b id="totV" style="color:#ff9ad8">0</b></div>
@@ -380,6 +389,7 @@ button{font:inherit;cursor:pointer;border:none}
 </div>
 <div id="medalPop"></div>
 <button id="pauseBtn" class="hide">II</button>
+<button id="ultBtn" class="hide">必殺</button>
 <div id="modal" class="hide"></div>
 <div id="toast" style="opacity:0"></div>
 
@@ -389,8 +399,8 @@ button{font:inherit;cursor:pointer;border:none}
 function PAL(main,dark,accent,light,canopy,glow,shot,fin){return{body:light,body2:dark,wing:main,wingD:dark,stripe:accent,fin:fin||dark,canopy:canopy,glow:glow,shot:shot};}
 // wing: normal / delta / gull / anhedral / bi   eng2: 双発  canard: 前翼  twin: 双垂直尾翼
 // ab: 能力 homing(追尾) pierce(貫通) regen(自動回復) shield(バリア) magnet(アイテム吸引) heavy(高威力) lucky(ドロップ率UP)
-const ABNAME={homing:'追尾弾',pierce:'貫通弾',regen:'自動修復',shield:'バリア',magnet:'アイテム吸引',heavy:'重弾',lucky:'幸運'};
-const ABDESC={homing:'弾が近くの敵を追いかける',pierce:'弾が敵を貫通する',regen:'20秒ごとにHPが1回復',shield:'15秒ごとに1回だけ攻撃を防ぐ',magnet:'アイテムを遠くから引き寄せる',heavy:'弾の威力が1.6倍',lucky:'アイテムが出やすく、スコア1.2倍'};
+const ABNAME={homing:'追尾弾',pierce:'貫通弾',regen:'自動修復',shield:'バリア',magnet:'アイテム吸引',heavy:'重弾',lucky:'幸運',bombgen:'ボム補充'};
+const ABDESC={homing:'弾が近くの敵を追いかける',pierce:'弾が敵を貫通する',regen:'20秒ごとにHPが1回復',shield:'15秒ごとに1回だけ攻撃を防ぐ',magnet:'アイテムを遠くから引き寄せる',heavy:'弾の威力が1.6倍',lucky:'アイテムが出やすく、スコア1.2倍',bombgen:'30秒ごとにボムが1つ増える'};
 const PLANES=[
  // ---- 初期の9機 ----
  {id:'suzume',name:'スズメ',r:'N',desc:'クセのないバランス型の練習機。',hp:5,spd:9,rate:.1,pow:1,bomb:3,span:.62,
@@ -494,7 +504,7 @@ const DUP={N:10,R:30,SR:80,SSR:250,UR:600,UUUR:5000};
 // ===== 機体パーツ =====
 // slot: wing(翼) / top(機体上部) / engine(エンジン) / paint(カラー)
 // fx: dmg(火力%) hp(耐久) spd(速度) rate(連射%) pow(初期パワー) bomb(ボム) inv(無敵時間) ab(能力)
-const PSLOT={wing:'翼',top:'機体上部',engine:'エンジン',paint:'カラー'};
+const PSLOT={wing:'翼',top:'機体上部',engine:'エンジン',paint:'カラー',core:'コア'};
 const PARTS=[
  {id:'w_tank',slot:'wing',name:'増槽タンク',r:'N',cost:800,desc:'翼の下に燃料タンク。耐久+1',fx:{hp:1}},
  {id:'w_missile',slot:'wing',name:'ミサイルポッド',r:'R',cost:1500,desc:'翼にミサイルを満載。火力+15%',fx:{dmg:.15}},
@@ -533,6 +543,15 @@ PARTS.push(
   pal:PAL('#ffffff','#b8b8c0','#e0202a','#ffffff','#2050c0','255,220,80','#ffe14a','#e0202a')},
  {id:'t_snowman',slot:'top',name:'ゆきだるま',r:'R',hidden:true,cost:0,desc:'雪山で見つけた相棒。耐久+1',fx:{hp:1}},
  {id:'r_scale',slot:'top',name:'終焉の鱗',r:'UUUR',hidden:true,only:'ragnarok',cost:0,desc:'ラグナロク・ゼロ専用。終焉龍の鱗の冠。火力+20%・無敵時間+0.4秒',fx:{dmg:.2,inv:.4}}
+);
+for(const p of PARTS)PTMAP[p.id]=p;
+// ===== 特別パーツ（強化センターで購入） =====
+PARTS.push(
+ {id:'c_regen',slot:'core',name:'再生コア',r:'SSR',special:true,cost:100000,desc:'20秒ごとに耐久が1回復・耐久+1',fx:{ab:'regen',hp:1},glow:'90,255,140'},
+ {id:'c_bomb',slot:'core',name:'ボム炉心',r:'SSR',special:true,cost:150000,desc:'30秒ごとにボムが1つ増える',fx:{ab:'bombgen'},glow:'255,190,60'},
+ {id:'c_power',slot:'core',name:'オーバーコア',r:'UR',special:true,cost:120000,desc:'最初からパワーMAX・火力+10%',fx:{pow:2,dmg:.1},glow:'255,80,80'},
+ {id:'p_diamond',slot:'paint',name:'ダイヤモンド塗装',r:'UUUR',special:true,cost:1000000,desc:'伝説の最高級カラー。キラキラ輝き、飛んだ跡に光の粒。火力+10%・耐久+1・速度+0.5',fx:{dmg:.1,hp:1,spd:.5},
+  pal:PAL('#e8f8ff','#7ab8d8','#ffffff','#ffffff','#3a9ad8','180,240,255','#c8f4ff','#a8e0ff')}
 );
 for(const p of PARTS)PTMAP[p.id]=p;
 
@@ -849,7 +868,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 // ---------- save ----------
 const SAVE_DEF={coins:1000,owned:{suzume:1},sel:'suzume',hi:0,unlocked:1,lastStage:0,lv:{},stars:{},hstars:{},hunlocked:1,story:true,medals:{},
-  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},evo:{},feathers:{},bbox:0,nobomb:{},sealFrag:{},mini:false,starHits:0,cheatFound:false,totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,admin:false,adminGod:false};
+  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},evo:{},awaken:{},sbomb:{},partLv:{},coreSlot:false,research:{},wings:0,wingLv:1,deco:{},feathers:{},bbox:0,nobomb:{},sealFrag:{},mini:false,starHits:0,cheatFound:false,totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,admin:false,adminGod:false};
 let save=JSON.parse(JSON.stringify(SAVE_DEF));
 try{const s=JSON.parse(localStorage.getItem('skystriker_save')||'null');if(s&&s.owned){for(const k in s){if(k==='stats'||k==='endBest')Object.assign(save[k],s[k]);else save[k]=s[k];}}}catch(e){}
 if(!PMAP[save.sel])save.sel='suzume';
@@ -857,14 +876,15 @@ function persist(){try{localStorage.setItem('skystriker_save',JSON.stringify(sav
 // 装着パーツを反映した機体データ
 function effPlane(base,eqOv){
   const eq=eqOv||(save.equip&&save.equip[base.id])||{},ev=evo(base.id);
-  if(!Object.keys(eq).length&&!ev)return base;
+  if(!Object.keys(eq).length&&!ev&&!awk(base.id))return base;
   const p=Object.assign({},base),fx={dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0};
-  p.evo=ev;if(ev)p.name=base.name+'・'+EVO_NAME[ev];
+  p.evo=ev;if(ev)p.name=base.name+'・'+EVO_NAME[ev];p.awake=awk(base.id);if(p.awake)p.name=base.name+'・覚醒';
   p.ab=(base.ab||[]).slice();p.parts={};p.fx=fx;
   for(const sl in eq){
     const pt=PTMAP[eq[sl]];if(!pt||(!eqOv&&!save.parts[pt.id])||(pt.only&&pt.only!==base.id))continue;
     p.parts[sl]=pt.id;
-    for(const k in pt.fx){if(k==='ab'){if(!p.ab.includes(pt.fx.ab))p.ab.push(pt.fx.ab);}else fx[k]+=pt.fx[k];}
+    const pL=(save.partLv&&save.partLv[pt.id])||0;
+    for(const k in pt.fx){if(k==='ab'){if(!p.ab.includes(pt.fx.ab))p.ab.push(pt.fx.ab);}else if(k==='hp'||k==='bomb'||k==='pow')fx[k]+=pt.fx[k]+(pL>=3?1:0)+(pL>=5?1:0);else fx[k]+=pt.fx[k]*(1+.3*pL);}
     if(pt.pal)p.pal=pt.pal;
     if(pt.flame)p.flame=pt.flame;
     if(pt.id==='w_ext')p.span=(base.span||.62)+.1;
@@ -876,16 +896,21 @@ const MAXLV=10;
 // ---- 進化（3段階：通常 → 改 → 極） ----
 const EVO_NAME=['','改','極'];
 const evo=id=>(save.evo&&save.evo[id])||0;
-const maxLv=id=>MAXLV+5*evo(id);
+const maxLv=id=>MAXLV+5*evo(id)+(evo(id)>=2?10:0);
+const awk=id=>!!(save.awaken&&save.awaken[id]);
+const AWK_COST={N:500000,R:550000,SR:650000,SSR:750000,UR:900000,UUUR:1000000};
+const SB_COST={N:100000,R:120000,SR:150000,SSR:200000,UR:250000,UUUR:300000};
+const PUP_BASE={N:3000,R:5000,SR:7000,SSR:10000,UR:14000,UUUR:20000};
+const RS=k=>(save.research&&save.research[k])||0;
 const EVO_COST={N:[1500,4000],R:[2500,6000],SR:[4000,10000],SSR:[7000,16000],UR:[12000,26000],UUUR:[20000,40000]};
 const evoCost=(p)=>(EVO_COST[p.r]||EVO_COST.N)[evo(p.id)];
 const EVO_FX=[{hp:0,spd:0,rate:1,dmg:1,bomb:0},{hp:1,spd:.3,rate:.95,dmg:1.1,bomb:0},{hp:2,spd:.6,rate:.9,dmg:1.2,bomb:1}];
 const plv=id=>save.lv[id]||1;
-const upCost=lv=>150*lv;
+const upCost=lv=>lv>=20?18000*(lv-19):150*lv;
 function hasAb(pl,a){return !!(pl.ab&&pl.ab.includes(a));}
-function pstat(pl){const lv=plv(pl.id),f=pl.fx||{dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0},E=EVO_FX[evo(pl.id)];
-  return{hp:pl.hp+Math.floor((lv-1)/3)+f.hp+E.hp,spd:pl.spd+f.spd+E.spd,rate:pl.rate*(1-.015*(lv-1))*(1-f.rate)*E.rate,pow:Math.min(3,pl.pow+f.pow),bomb:pl.bomb+f.bomb+E.bomb,
-  dmg:(1+.07*(lv-1))*(hasAb(pl,'heavy')?1.6:1)*(1+f.dmg)*E.dmg*(pl.dmgMul||1),inv:(pl.inv||1.6)+f.inv,lv};}
+function pstat(pl){const lv=plv(pl.id),f=pl.fx||{dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0},E=EVO_FX[evo(pl.id)],A=awk(pl.id);
+  return{hp:pl.hp+Math.floor((lv-1)/3)+f.hp+E.hp+RS('hp')+(A?3:0),spd:pl.spd+f.spd+E.spd,rate:pl.rate*(1-.015*(lv-1))*(1-f.rate)*E.rate*(1-.03*RS('rate'))*(A?.9:1),pow:Math.min(3,pl.pow+f.pow),bomb:pl.bomb+f.bomb+E.bomb,
+  dmg:(1+.07*(lv-1))*(hasAb(pl,'heavy')?1.6:1)*(1+f.dmg)*E.dmg*(pl.dmgMul||1)*(1+.05*RS('dmg'))*(A?1.25:1),inv:(pl.inv||1.6)+f.inv,lv};}
 // ---- 簡易ハッシュ（コード照合用） ----
 function hcode(str){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
@@ -918,6 +943,7 @@ const screens=['home','stages','challenge','medals','guide','gacha','hangar','ov
 function show(name){
   for(const s of screens)$(s).classList.toggle('hide',s!==name);
   $('pauseBtn').classList.toggle('hide',name!==null||state!=='play');
+  $('ultBtn').classList.toggle('hide',name!==null||state!=='play'||!(P&&P.pl&&P.pl.awake));
   if(name==='home')refreshHome();
   if(name==='hangar')buildHangar();
   if(name==='stages')buildStages();
@@ -927,7 +953,7 @@ function show(name){
 }
 function refreshCoins(){document.querySelectorAll('.coinv').forEach(e=>e.textContent=save.coins.toLocaleString());
   $('g1').disabled=save.coins<100;$('g10').disabled=save.coins<900;}
-function refreshHome(){
+function refreshHome(){applyDeco();
   const p=plane();$('selName').textContent=p.name;$('selRar').textContent=p.r;$('selRar').className='rar r'+p.r;
   drawThumb($('selThumb'),p);$('hiV').textContent=save.hi.toLocaleString();$('totV').textContent=(save.totalScore||0).toLocaleString();
 }
@@ -948,6 +974,8 @@ $('bOverGacha').onclick=()=>{sfx('click');toHome();show('gacha');};
 $('bResume').onclick=()=>setPause(false);
 $('bQuit').onclick=()=>{paused=false;toHome();};
 $('pauseBtn').onclick=()=>setPause(true);
+$('ultBtn').onclick=e=>{e.stopPropagation();ultimate();};
+$('bLab').onclick=()=>{initAudio();sfx('click');openLab();};
 $('g1').onclick=()=>doGacha(1);
 $('g10').onclick=()=>doGacha(10);
 
@@ -964,6 +992,7 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
   c.save();c.translate(x,y);c.rotate(bank);
   if(pl.paper){drawPaper(c,s,t,pitch);if(pl.evo)drawEvoFx(c,s,t,pl,true);c.restore();return;}
   if(pl.evo>=2)drawEvoAura(c,s,t);
+  if(pl.awake)drawAwakeAura(c,s,t,pl);
   if(pl.rainbow){const ag=c.createRadialGradient(0,0,.05*s,0,0,.9*s);ag.addColorStop(0,`hsla(${(t*90)%360},100%,70%,.35)`);ag.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=ag;c.beginPath();c.arc(0,0,.9*s,0,6.283);c.fill();}
   const pt=-pitch*.06,fl=flame?.9+Math.random()*.25:1;
   const nozX=pl.eng2?[-.06,.06]:[0];
@@ -1042,6 +1071,9 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
   if(pp.top==='r_scale'){for(const [k,h] of [[-1,.16],[0,.24],[1,.16]]){c.fillStyle='#8a0a1a';poly(c,[k*.07-.035,-.1+pt,k*.09,-.1-h+pt,k*.07+.035,-.1+pt],s);
     c.fillStyle='#ffd040';poly(c,[k*.07-.012,-.11+pt,k*.088,-.1-h*.8+pt,k*.07+.012,-.11+pt],s);}
     c.fillStyle=`rgba(255,60,60,${.5+.5*Math.sin(t*5)})`;c.beginPath();c.arc(0,(-.12+pt)*s,.018*s,0,6.283);c.fill();}
+  if(pp.core){const gc=PTMAP[pp.core].glow,r=.05*s*(1+.15*Math.sin(t*6));const cg=c.createRadialGradient(0,.03*s,0,0,.03*s,r*2.2);cg.addColorStop(0,'#fff');cg.addColorStop(.35,`rgba(${gc},1)`);cg.addColorStop(1,`rgba(${gc},0)`);c.fillStyle=cg;c.beginPath();c.arc(0,.03*s,r*2.2,0,6.283);c.fill();}
+  if(pp.paint==='p_diamond'){c.fillStyle='#fff';for(let i=0;i<6;i++){const ph=(t*2+i*.9)%3;if(ph>1)continue;const k=i%2?1:-1,fx2=k*sp*(.2+.13*i),r=.03*s*Math.sin(ph*Math.PI);
+    c.beginPath();c.moveTo(fx2*s,(.02+dy*.5)*s-r*2);c.lineTo(fx2*s+r*.5,(.02+dy*.5)*s);c.lineTo(fx2*s,(.02+dy*.5)*s+r*2);c.lineTo(fx2*s-r*.5,(.02+dy*.5)*s);c.fill();c.beginPath();c.moveTo(fx2*s-r*2,(.02+dy*.5)*s);c.lineTo(fx2*s,(.02+dy*.5)*s+r*.5);c.lineTo(fx2*s+r*2,(.02+dy*.5)*s);c.lineTo(fx2*s,(.02+dy*.5)*s-r*.5);c.fill();}}
   // nozzle(s)
   for(const nx of nozX){
     c.fillStyle='#3a3f48';c.beginPath();c.arc(nx*s,.01*s,.058*s,0,6.283);c.fill();
@@ -1070,24 +1102,25 @@ function statBar(label,v){return `<div class="stat"><i>${label}</i><div><b style
 function buildHangar(){
   const g=$('grid');g.innerHTML='';
   const ownedN=PLANES.filter(p=>save.owned[p.id]).length;
-  $('pcount').textContent=`所持パーツ ${PARTS.filter(x=>!x.hidden&&save.parts[x.id]).length} / ${PARTS.filter(x=>!x.hidden).length}　隠しパーツ ${PARTS.filter(x=>x.hidden&&save.parts[x.id]).length} / ${PARTS.filter(x=>x.hidden).length}`;
+  $('pcount').textContent=`所持パーツ ${PARTS.filter(x=>!x.hidden&&!x.special&&save.parts[x.id]).length} / ${PARTS.filter(x=>!x.hidden&&!x.special).length}　隠しパーツ ${PARTS.filter(x=>x.hidden&&save.parts[x.id]).length} / ${PARTS.filter(x=>x.hidden).length}`;
   $('collect').textContent=`コレクション ${ownedN} / ${PLANES.length}　｜　タップで使用機体を選択・コインで強化`;
   for(const bp of PLANES){
     const own=save.owned[bp.id]>0;if(bp.id==='ragnarok'&&!own&&!secretOpen())continue;
     const p=own?effPlane(bp):bp,d=document.createElement('div'),st=pstat(p),lv=st.lv;
     d.className='hcard'+(own?'':' lock')+(save.sel===p.id?' sel':'');
     const abt=(p.ab||[]).map(a=>`<span class="abt" title="${ABDESC[a]}">${ABNAME[a]}</span>`).join('');
-    d.innerHTML=`<canvas width="360" height="200"></canvas><span class="rar r${p.r}" style="position:absolute;left:14px;top:14px">${p.r}</span>${own?`<span class="cnt">${evo(p.id)?'<b class="evs">'+'★'.repeat(evo(p.id))+'</b> ':''}Lv ${lv}/${maxLv(p.id)}</span>`:''}
+    d.innerHTML=`<canvas width="360" height="200"></canvas><span class="rar r${p.r}" style="position:absolute;left:14px;top:14px">${p.r}</span>${own?`<span class="cnt">${awk(p.id)?'<b class="evs">☀</b> ':evo(p.id)?'<b class="evs">'+'★'.repeat(evo(p.id))+'</b> ':''}Lv ${lv}/${maxLv(p.id)}</span>`:''}
       <div class="nm">${own?p.name:'？？？'}${save.sel===p.id?' <span class="rar" style="background:#ffd36b;color:#4a2100">使用中</span>':''}</div>
       <div class="ds">${own?p.desc:p.how?p.how:p.secret?'隠しボス「終焉龍ラグナ」を倒すと手に入る':'ガチャで入手できます'}</div>
       ${own&&abt?`<div class="abs">${abt}</div><div class="abd">${(p.ab||[]).map(a=>ABDESC[a]).join(' / ')}</div>`:''}
       ${own?statBar('耐久',st.hp/11)+statBar('速度',st.spd/12.5)+statBar('連射',(.125-st.rate)/.07)+statBar('火力',(st.pow/3)*.7+(st.dmg-1)*.4)+statBar('ボム',st.bomb/6):''}
       ${own&&p.parts&&Object.keys(p.parts).length?`<div class="ptags">${Object.values(p.parts).map(id=>`<span>${PTMAP[id].name}</span>`).join('')}</div>`:''}
-      ${own?`<div class="hbtns">${lv<maxLv(p.id)?`<button class="btn up" data-up="${p.id}"><i class="ci"></i>${upCost(lv)} で強化</button>`:evo(p.id)<2?`<button class="btn pink up" data-evo="${p.id}">✦ 進化 <i class="ci"></i>${evoCost(p).toLocaleString()}</button>`:'<div class="maxl">最終進化・MAX</div>'}<button class="btn blue up" data-pt="${p.id}">🔧 パーツ</button></div>`:''}`;
+      ${own?`<div class="hbtns">${lv<maxLv(p.id)?`<button class="btn up" data-up="${p.id}">${lv>=20?'⚡突破 ':''}<i class="ci"></i>${upCost(lv).toLocaleString()}${lv>=20?'':' で強化'}</button>`:evo(p.id)<2?`<button class="btn pink up" data-evo="${p.id}">✦ 進化 <i class="ci"></i>${evoCost(p).toLocaleString()}</button>`:!awk(p.id)?`<button class="btn pink up" data-awk="${p.id}">☀ 覚醒 <i class="ci"></i>${(AWK_COST[p.r]/10000)}万</button>`:'<div class="maxl">☀ 覚醒済み</div>'}<button class="btn blue up" data-pt="${p.id}">🔧 パーツ</button></div>`:''}`;
     drawThumb(d.querySelector('canvas'),p,!own);
     if(own)d.onclick=()=>{save.sel=p.id;persist();sfx('click');buildHangar();toast(p.name+' を選択しました');};
     const ub=d.querySelector('[data-up]');
     if(ub){ub.disabled=save.coins<upCost(lv);ub.onclick=ev=>{ev.stopPropagation();upgrade(bp);};}
+    const ab2=d.querySelector('[data-awk]');if(ab2){ab2.disabled=save.coins<AWK_COST[bp.r];ab2.onclick=ev=>{ev.stopPropagation();sfx('click');openAwaken(bp);};}
     const eb2=d.querySelector('[data-evo]');if(eb2){eb2.disabled=save.coins<evoCost(bp);eb2.onclick=ev=>{ev.stopPropagation();sfx('click');openEvolve(bp);};}
     const pb2=d.querySelector('[data-pt]');if(pb2)pb2.onclick=ev=>{ev.stopPropagation();sfx('click');openParts(bp);};
     g.appendChild(d);
@@ -1114,7 +1147,7 @@ function doGacha(n){
   save.coins-=cost;save.stats.gacha+=n;
   const res=[];for(let i=0;i<n;i++)res.push(roll(n===10&&i===n-1&&!res.some(p=>RORD[p.r]>=2)));
   const out=res.map(p=>{const had=(save.owned[p.id]||0)>0;save.owned[p.id]=(save.owned[p.id]||0)+1;let refund=0,lvup=false;
-    if(had){if(plv(p.id)<maxLv(p.id)){save.lv[p.id]=plv(p.id)+1;lvup=true;}else{refund=DUP[p.r];save.coins+=refund;}}
+    if(had){if(plv(p.id)<Math.min(20,maxLv(p.id))){save.lv[p.id]=plv(p.id)+1;lvup=true;}else{refund=DUP[p.r];save.coins+=refund;}}
     return{p,isNew:!had,refund,lvup};});
   persist();refreshCoins();checkMedals();
   showGachaAnim(out);
@@ -1156,7 +1189,7 @@ function showResults(out,best){
 // ---------- parts ----------
 function partDrop(){
   if(Math.random()>=.25)return;
-  const left=PARTS.filter(x=>!save.parts[x.id]&&!x.hidden);
+  const left=PARTS.filter(x=>!save.parts[x.id]&&!x.hidden&&!x.special);
   if(!left.length){save.coins+=500;medalQ.push(['（全パーツ所持のためコインに）',500,'パーツ発見！']);return;}
   const w=x=>({N:6,R:4,SR:2,SSR:1})[x.r]||1;let tot=0;for(const x of left)tot+=w(x);
   let r=Math.random()*tot,pick=left[0];for(const x of left){if((r-=w(x))<=0){pick=x;break;}}
@@ -1184,16 +1217,18 @@ function openParts(bp){
     let h=`<h2 style="margin:0 0 6px">パーツ装着</h2><div class="note" style="margin:0 0 8px">${bp.name}　｜　パーツを付けると見た目と性能が変わります</div>
       <canvas id="ppv" width="520" height="260" class="ppv"></canvas>
       <div class="pst">耐久 ${st.hp}　速度 ${st.spd.toFixed(1)}　火力 ×${st.dmg.toFixed(2)}　パワー ${st.pow}　ボム ${st.bomb}${ep.ab.length?'　｜　'+ep.ab.map(a=>ABNAME[a]).join('・'):''}</div><div class="slots">`;
-    for(const sl in PSLOT){
+    for(const sl in PSLOT){if(sl==='core'&&!save.coreSlot)continue;
       const own=PARTS.filter(x=>x.slot===sl&&save.parts[x.id]&&(!x.only||x.only===bp.id));
       h+=`<div class="slotrow"><b>${PSLOT[sl]}</b><div class="opts"><button class="popt${!eq[sl]?' on':''}" data-s="${sl}" data-v="">なし</button>`;
-      for(const x of own)h+=`<button class="popt${eq[sl]===x.id?' on':''}" data-s="${sl}" data-v="${x.id}"><span class="rar r${x.r}">${x.r}</span>${x.name}<small>${fxText(x.fx)}</small></button>`;
+      for(const x of own)h+=`<button class="popt${eq[sl]===x.id?' on':''}" data-s="${sl}" data-v="${x.id}"><span class="rar r${x.r}">${x.r}</span>${x.name}${(save.partLv[x.id]||0)?' +'+save.partLv[x.id]:''}<small>${fxText(x.fx)}</small></button>`;
       if(!own.length)h+=`<span class="none">まだ持っていません（ショップかボスのドロップで入手）</span>`;
       h+='</div></div>';
     }
+    h+=`<div class="slotrow"><b>専用ボム</b><div class="opts">${save.sbomb[bp.id]?'<span class="none" style="opacity:1;color:#9affb8">✔ 専用ボムを持っています（ボムの見た目が特別になり、ボスへのダメージ2倍）</span>':`<button class="btn up" id="buySB"${save.coins<SB_COST[bp.r]?' disabled':''}>💥 <i class="ci"></i>${SB_COST[bp.r].toLocaleString()} で専用ボムを買う</button><span class="none">ボムが特別な演出になり、ボスへのダメージ2倍・無敵時間アップ</span>`}</div></div>`;
     h+=`</div><div class="row" style="margin-top:12px"><button class="btn green" id="toShop">パーツショップへ</button><button class="btn gray" id="closeM">閉じる</button></div>`;
     m.innerHTML=h;
     animPreview($('ppv'),()=>effPlane(bp));
+    if($('buySB'))$('buySB').onclick=()=>{const c=SB_COST[bp.r];if(save.coins<c){toast('コインが足りません');return;}save.coins-=c;save.sbomb[bp.id]=true;persist();sfx('fan2');toast('専用ボムを手に入れた！');refreshCoins();draw();};
     m.querySelectorAll('.popt').forEach(b=>b.onclick=()=>{sfx('item');const sl=b.dataset.s,v=b.dataset.v;if(v)eq[sl]=v;else delete eq[sl];persist();draw();});
     $('closeM').onclick=()=>{sfx('click');closeModal();};
     $('toShop').onclick=()=>{sfx('click');openShop();};
@@ -1205,14 +1240,16 @@ function openShop(){
   const base=PMAP[save.sel];
   const draw=()=>{
     let h=`<h2 style="margin:0 0 4px">パーツショップ</h2><div class="note" style="margin:0 0 10px">見本は使用中の機体（${base.name}）に付けた姿です　｜　所持コイン <i class="ci"></i><b>${save.coins.toLocaleString()}</b></div><div class="shopgrid">`;
-    for(const x of PARTS){if(x.hidden)continue;const own=!!save.parts[x.id];
-      h+=`<div class="pcard${own?' own':''}"><canvas width="300" height="170" data-pv="${x.id}"></canvas><div class="pn"><span class="rar r${x.r}">${x.r}</span>${x.name}<small>${PSLOT[x.slot]}</small></div>
-        <div class="pd">${x.desc}</div>${own?'<div class="owned">所持済み</div>':`<button class="btn up" data-buy="${x.id}"${save.coins<x.cost?' disabled':''}><i class="ci"></i>${x.cost.toLocaleString()} で購入</button>`}</div>`;}
+    for(const x of PARTS){const own=!!save.parts[x.id];if((x.hidden||x.special)&&!own)continue;const pL=save.partLv[x.id]||0,pc=PUP_BASE[x.r]*(pL+1);
+      h+=`<div class="pcard${own?' own':''}"><canvas width="300" height="170" data-pv="${x.id}"></canvas><div class="pn"><span class="rar r${x.r}">${x.r}</span>${x.name}${pL?' +'+pL:''}<small>${PSLOT[x.slot]}</small></div>
+        <div class="pd">${x.desc}</div>${own?(pL>=5?'<div class="owned">所持済み ＋5 MAX</div>':`<button class="btn blue up" data-pup="${x.id}"${save.coins<pc?' disabled':''}>＋${pL+1} 強化 <i class="ci"></i>${pc.toLocaleString()}</button>`):`<button class="btn up" data-buy="${x.id}"${save.coins<x.cost?' disabled':''}><i class="ci"></i>${x.cost.toLocaleString()} で購入</button>`}</div>`;}
     h+=`</div><div class="row" style="margin-top:12px"><button class="btn blue" id="toEquip">${base.name} に装着する</button><button class="btn gray" id="closeM">閉じる</button></div>`;
     m.innerHTML=h;
     m.querySelectorAll('[data-pv]').forEach(cv2=>{const x=PTMAP[cv2.dataset.pv];const pl=effPlane(base,{[x.slot]:x.id});const c=cv2.getContext('2d');
       const g=c.createLinearGradient(0,0,0,170);g.addColorStop(0,RBG[x.r==='N'?'N':x.r][0]);g.addColorStop(1,RBG[x.r][1]);c.fillStyle=g;c.fillRect(0,0,300,170);
       drawPlane(c,150,100,150,-.12,0,pl,1,false);});
+    m.querySelectorAll('[data-pup]').forEach(b=>b.onclick=()=>{const x=PTMAP[b.dataset.pup],L=save.partLv[x.id]||0,c=PUP_BASE[x.r]*(L+1);if(L>=5)return;if(save.coins<c){toast('コインが足りません');return;}
+      save.coins-=c;save.partLv[x.id]=L+1;persist();sfx('item');toast(`${x.name} が ＋${L+1} になった！`);refreshCoins();draw();});
     m.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=PTMAP[b.dataset.buy];if(save.coins<x.cost){toast('コインが足りません');return;}
       save.coins-=x.cost;save.parts[x.id]=true;persist();sfx('fan1');toast(x.name+' を買いました！');checkMedals();draw();});
     $('closeM').onclick=()=>{sfx('click');closeModal();};
@@ -1259,7 +1296,7 @@ function openCode(){
     let got=c.msg;
     if(c.t==='coin')save.coins+=c.v;
     else if(c.t==='parts')c.v.forEach(id=>save.parts[id]=true);
-    else if(c.t==='ur'){const pool=PLANES.filter(p=>p.r==='UR'),p=pool[Math.random()*pool.length|0];if(save.owned[p.id]&&plv(p.id)<maxLv(p.id))save.lv[p.id]=plv(p.id)+1;save.owned[p.id]=(save.owned[p.id]||0)+1;got=`UR「${p.name}」`;}
+    else if(c.t==='ur'){const pool=PLANES.filter(p=>p.r==='UR'),p=pool[Math.random()*pool.length|0];if(save.owned[p.id]&&plv(p.id)<Math.min(20,maxLv(p.id)))save.lv[p.id]=plv(p.id)+1;save.owned[p.id]=(save.owned[p.id]||0)+1;got=`UR「${p.name}」`;}
     persist();checkMedals();refreshCoins();sfx('fan1');msg('🎁 '+got+' を受け取りました！',true);inp.value='';
   };
   $('codeGo').onclick=go;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go();};
@@ -1301,6 +1338,128 @@ function openAdmin(){
     $('closeM').onclick=()=>{sfx('click');closeModal();};
   };
   draw();
+}
+
+// ---------- endgame (覚醒・研究所・僚機・特別ボム など) ----------
+const RES=[['hp','装甲研究','全機体の耐久+1',3,[50000,100000,150000]],['dmg','火力研究','全機体の火力+5%',4,[40000,80000,120000,160000]],
+  ['rate','連射研究','全機体の連射+3%',3,[40000,60000,80000]],['coin','経済研究','もらえるコイン+10%',3,[30000,60000,90000]]];
+const DECO=[['home','黄金のホーム','ホーム画面の背景が金色に輝く',400000],['hangar','黄金の格納庫','格納庫の背景とカードが金色に',300000],['ui','黄金のボタン','すべてのボタンに金のふち取り',300000]];
+function applyDeco(){const b=document.body.classList;for(const k of ['home','hangar','ui'])b.toggle('gold-'+k,!!(save.deco&&save.deco[k]===true));}
+function endgameUpdate(dt,pl,ps){
+  if(hasAb(pl,'bombgen')){P.bgT=(P.bgT||0)+dt;if(P.bgT>=30){P.bgT=0;P.bombs++;banner={text:'ボム補充',t:1,small:true};}}
+  const wn=save.wings||0;
+  if(wn>0){if(P.wgx===undefined){P.wgx=P.x;P.wgy=P.y;}P.wgx+=(P.x-P.wgx)*Math.min(1,dt*5);P.wgy+=(P.y-P.wgy)*Math.min(1,dt*5);
+    P.wingT=(P.wingT||0)-dt;if(P.wingT<=0){const lv=save.wingLv||1;P.wingT=.3/(1+.12*(lv-1));
+      for(const k of (wn>=2?[-1,1]:[-1]))pb.push({x:P.wgx+k*1.5,y:P.wgy+.25,z:PZ+.6,vx:0,vy:0,hits:null,m:.35+.1*lv,wing:true});}}
+  if(pl.awake){const ub=$('ultBtn');if(ub.classList.contains('hide')&&!paused)ub.classList.remove('hide');ub.style.opacity=P.ultCD>0&&!(P.ultT>0)?.45:1;if(P.ultCD===undefined)P.ultCD=8;if(P.ultT>0){P.ultT-=dt;ultBeam(dt,ps);}else P.ultCD=Math.max(0,P.ultCD-dt);}
+  if(save.parts&&pl.parts&&pl.parts.paint==='p_diamond'&&Math.random()<dt*25)parts.push({x:P.x+rnd(-.7,.7),y:P.y+rnd(-.05,.12),z:PZ+.2,vx:0,vy:0,vz:-7,life:.35,max:.35,r:.06,c:'#e8fbff'});
+}
+function ultimate(){if(!P||P.dead||state!=='play'||paused||!P.pl.awake||P.ultCD>0||P.ultT>0)return;P.ultT=3;P.ultCD=30;flash=.6;shake=.8;sfx('big');banner={text:'必殺技！',sub:P.pl.name,t:1.4};}
+function ultBeam(dt,ps){
+  const w=1.5;
+  for(const e of enemies){if(e.dead||e.z>FAR-2)continue;
+    if(Math.abs(e.x-P.x)<w&&Math.abs(e.y-P.y)<w*1.2){e.hp-=ps.dmg*30*dt;e.hitT=.06;
+      if(e.hp<=0){e.dead=true;addScore(e.sc);kills++;save.stats.kills++;explode(e.x,e.y,e.z,e.kind===2?60:22,e.kind===2);sfx('boom');}}}
+  for(const b of eb)if(Math.abs(b.x-P.x)<w&&Math.abs(b.y-P.y)<w*1.2)b.dead=true;
+  const b=boss;
+  if(b&&b.dying<=0&&b.z<45&&Math.abs(b.x-P.x)<2.4&&!(mode==='secret'&&b.guard)){
+    b.hp-=(mode==='secret'?14:ps.dmg*22)*dt;b.hitT=.05;
+    if(b.hp<=0){b.dying=1.8;eb.length=0;addScore(10000+stageIdx*3000);kills++;save.stats.kills++;save.stats.bosses++;}}
+}
+function drawUlt(p){
+  if(!(P.ultT>0))return;const f=proj(P.x,P.y,55),g=P.pl.flame||P.pl.pal.glow,a=Math.min(1,P.ultT)*(.75+.25*Math.sin(T*30));
+  const w0=p.s*.55,w1=Math.max(4,f.s*1.4);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const [m,al] of [[1,.35],[.45,.8],[.18,1]]){ctx.fillStyle=m<.2?`rgba(255,255,255,${a*al})`:`rgba(${g},${a*al})`;ctx.beginPath();ctx.moveTo(p.x-w0*m,p.y-p.s*.05);ctx.lineTo(f.x-w1*m,f.y);ctx.lineTo(f.x+w1*m,f.y);ctx.lineTo(p.x+w0*m,p.y-p.s*.05);ctx.fill();}
+  ctx.restore();
+}
+function wingPlane(lv){return Object.assign({},PMAP.hayabusa,{pal:PAL('#5a8acc','#2a4a7a',lv>=5?'#ffd040':'#9ad8ff','#c8dcff','#1a2a4a','120,200,255','#9ad8ff','#3a5a9a'),evo:lv>=5?1:0,parts:{}});}
+function drawWingmen(){
+  const wn=save.wings||0;if(!wn||P.dead||P.wgx===undefined)return;const wp=wingPlane(save.wingLv||1);
+  for(const k of (wn>=2?[-1,1]:[-1])){const q=proj(P.wgx+k*1.5,P.wgy+.25,PZ+.6);drawPlane(ctx,q.x,q.y,q.s*.42,P.bank*.6,P.pitch,wp,T,true);}
+}
+function drawSBomb(){
+  if(!sbFx)return;if(state!=='play'){sbFx=null;return;}
+  const now=performance.now();sbFx.t-=sbFx.last?(now-sbFx.last)/1000:0;sbFx.last=now;if(sbFx.t<=0){sbFx=null;return;}
+  const k=1-sbFx.t/1.6,cx=W/2,cy=H*.55,g=sbFx.glow;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<3;i++){const r=(k*1.4-i*.18)*Math.max(W,H);if(r<=0)continue;ctx.strokeStyle=`rgba(${g},${(1-k)*.8})`;ctx.lineWidth=18-i*5;ctx.beginPath();ctx.arc(cx,cy,r,0,6.283);ctx.stroke();}
+  ctx.restore();ctx.save();
+  if(sbFx.paper){for(let i=0;i<70;i++){const x=(i*97+T*180*(1+i%3))%W,y=(i*53+k*H*1.4+i*7)%H;ctx.fillStyle=['#ff6a8a','#ffd040','#6ad8ff','#9aff8a','#fff'][i%5];ctx.save();ctx.translate(x,y);ctx.rotate(T*5+i);ctx.fillRect(-6,-3,12,6);ctx.restore();}}
+  else if(sbFx.id==='ragnarok'){ctx.globalAlpha=Math.min(1,sbFx.t);ctx.translate(W*(-.3+k*1.6),H*.42);drawDragon(Math.min(W,H)*.55,'rgba(255,60,120,.85)','rgba(255,220,120,.9)',{t:T*3,phase:3});}
+  else{ctx.globalCompositeOperation='lighter';for(let i=0;i<16;i++){const a=i/16*6.283+T,r=k*Math.max(W,H)*.6;ctx.fillStyle=`rgba(${g},${1-k})`;ctx.beginPath();ctx.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.6,10,0,6.283);ctx.fill();}}
+  ctx.restore();
+  ctx.save();ctx.textAlign='center';ctx.font=`900 ${Math.min(W*.08,60)}px system-ui,sans-serif`;ctx.fillStyle=`rgba(255,255,255,${Math.min(1,sbFx.t)})`;
+  ctx.fillText(sbFx.paper?'紙吹雪ボム！':sbFx.id==='ragnarok'?'終焉龍の咆哮！':'SPECIAL BOMB',cx,H*.3);ctx.restore();
+}
+function drawAwakeAura(c,s,t,pl){
+  const g=pl.flame||pl.pal.glow;c.save();c.globalCompositeOperation='lighter';
+  const gr=c.createRadialGradient(0,0,.1*s,0,0,s);gr.addColorStop(0,`rgba(${g},.45)`);gr.addColorStop(1,`rgba(${g},0)`);c.fillStyle=gr;c.beginPath();c.arc(0,0,s,0,6.283);c.fill();
+  c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=Math.max(1,.012*s);for(let i=0;i<2;i++){c.beginPath();c.ellipse(0,0,s*(.78+i*.12),s*(.22+i*.05),t*(i?-1.2:.9),0,6.283);c.stroke();}
+  c.restore();
+}
+function openAwaken(bp){
+  if(awk(bp.id))return;const cost=AWK_COST[bp.r],m=$('modal');m.classList.remove('hide');m.onclick=null;
+  const cur=effPlane(bp),st0=pstat(cur);save.awaken[bp.id]=true;const nxt=effPlane(bp),st1=pstat(nxt);delete save.awaken[bp.id];
+  const row=(n,a,b,f=x=>x)=>`<tr><td>${n}</td><td>${f(a)}</td><td>→</td><td style="color:#7fffb0">${f(b)}</td></tr>`;
+  m.innerHTML=`<h2 style="margin:0 0 6px">☀ 覚醒</h2><div class="note" style="margin:0 0 10px">${cur.name}　→　<b style="color:#ffd36b">${bp.name}・覚醒</b></div>
+   <div class="evrow"><canvas id="evA" width="300" height="170"></canvas><span class="evar">➜</span><canvas id="evB" width="300" height="170"></canvas></div>
+   <table class="evtb">${row('耐久',st0.hp,st1.hp)}${row('火力',st0.dmg,st1.dmg,x=>'×'+x.toFixed(2))}${row('連射',st0.rate,st1.rate,x=>(1/x).toFixed(1)+'発/秒')}</table>
+   <div class="note" style="margin:8px 0;max-width:560px">覚醒すると全身が光り、<b>必殺技（極太ビーム）</b>が使えるようになります。Vキー、またはスマホは画面の「必殺」ボタンで発動（30秒ごと）。</div>
+   <div class="row"><button class="btn pink" id="evGo"${save.coins<cost?' disabled':''}>☀ <i class="ci"></i>${cost.toLocaleString()} で覚醒する</button><button class="btn gray" id="closeM">やめる</button></div>`;
+  animPreview($('evA'),()=>cur);
+  const cb=$('evB').getContext('2d');const fB=now=>{if(!$('evB'))return;const t=now/1000;const g=cb.createLinearGradient(0,0,0,170);g.addColorStop(0,RBG[bp.r][0]);g.addColorStop(1,RBG[bp.r][1]);cb.fillStyle=g;cb.fillRect(0,0,300,170);
+    drawPlane(cb,150,98+Math.sin(t*1.5)*3,150,Math.sin(t*.8)*.18,0,nxt,t,true);requestAnimationFrame(fB);};requestAnimationFrame(fB);
+  $('closeM').onclick=()=>{sfx('click');closeModal();};
+  $('evGo').onclick=()=>{
+    if(save.coins<cost){toast('コインが足りません');return;}
+    save.coins-=cost;save.awaken[bp.id]=true;persist();sfx('fan2');checkMedals();refreshCoins();
+    m.innerHTML=`<div class="uuur-title">☀ 覚醒 ☀</div><div class="card ${bp.r}" style="width:min(360px,86vw);text-align:center;padding:10px"><canvas id="evC" width="520" height="300" style="width:100%"></canvas>
+      <div class="nm" style="font-size:22px;font-weight:900">${bp.name}・覚醒</div><div class="ex">必殺技（極太ビーム）が使えるようになった！</div></div>
+      <div class="row" style="margin-top:14px"><button class="btn gray" id="closeM">閉じる</button></div>`;
+    animPreview($('evC'),()=>effPlane(bp));$('closeM').onclick=()=>{sfx('click');closeModal();};
+  };
+}
+let labTab='res';
+function openLab(tab){
+  if(tab)labTab=tab;const m=$('modal');m.classList.remove('hide');m.onclick=null;
+  const tabs=[['res','🔬 研究所'],['wing','✈ 僚機'],['sp','💎 特別パーツ'],['gold','👑 ゴールド'],['tk','🎫 チケット']];
+  const item=(title,desc,lvtxt,btn,max)=>`<div class="labitem${max?' max':''}"><b>${title}</b> <span class="lvb">${lvtxt}</span><p>${desc}</p>${btn}</div>`;
+  const buyBtn=(act,cost,label)=>`<button class="btn" data-act="${act}"${save.coins<cost?' disabled':''}>${label} <i class="ci"></i>${cost.toLocaleString()}</button>`;
+  const done=t=>`<div class="owned">${t}</div>`,none=t=>`<div class="none" style="font-size:12px;opacity:.7">${t}</div>`;
+  let h=`<h2 style="margin:0 0 4px">強化センター</h2><div class="note" style="margin:0 0 8px">所持コイン <i class="ci"></i><b>${save.coins.toLocaleString()}</b>　｜　機体の「覚醒」「限界突破」「専用ボム」「パーツ強化」は格納庫から</div>
+    <div class="labtabs">${tabs.map(t=>`<button data-tab="${t[0]}" class="${labTab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><div class="labgrid">`;
+  if(labTab==='res'){for(const [k,n,d,mx,cs] of RES){const L=RS(k);h+=item(n,d,`Lv ${L}/${mx}`,L>=mx?done('研究完了'):buyBtn('res:'+k,cs[L],'研究する'),L>=mx);}}
+  else if(labTab==='wing'){const wn=save.wings||0,wl=save.wingLv||1;
+    h+=item('僚機 1号機','自機の左を一緒に飛んで撃ってくれる仲間',wn>=1?'配備済み':'未配備',wn>=1?done('配備済み'):buyBtn('wing1',200000,'配備する'),wn>=1);
+    h+=item('僚機 2号機','自機の右にも仲間が増える',wn>=2?'配備済み':'未配備',wn>=2?done('配備済み'):wn<1?none('1号機が先に必要です'):buyBtn('wing2',300000,'配備する'),wn>=2);
+    h+=item('僚機の強化','僚機の連射と威力が上がる（Lv5で金色の翼に）',`Lv ${wl}/5`,wl>=5?done('強化MAX'):wn<1?none('僚機を配備すると強化できます'):buyBtn('wlv',50000*wl,'強化する'),wl>=5);}
+  else if(labTab==='sp'){
+    h+=item('コア枠を開く','全機体に5つ目のパーツ枠「コア」が増える','',save.coreSlot?done('開放済み'):buyBtn('core',300000,'開放する'),save.coreSlot);
+    for(const x of PARTS.filter(x=>x.special)){const own=!!save.parts[x.id],need=x.slot==='core'&&!save.coreSlot;
+      h+=item(x.name,x.desc,PSLOT[x.slot]+'・'+x.r,own?done('所持済み（格納庫の🔧パーツで装着）'):need?none('コア枠を開くと買えます'):buyBtn('part:'+x.id,x.cost,'買う'),own);}}
+  else if(labTab==='gold'){for(const [k,n,d,c] of DECO){const v=save.deco[k];
+    h+=item(n,d,v?(v===true?'ON':'OFF'):'',v?`<button class="btn gray" data-act="deco:${k}">${v===true?'OFFにする':'ONにする'}</button>`:buyBtn('deco:'+k,c,'買う'),!!v);}}
+  else{h+=item('UR確定チケット','URの機体が必ず出るガチャを1回引く（ダブったらLvアップかコイン）','',buyBtn('ticket',500000,'引く'),false);}
+  h+=`</div><div class="row" style="margin-top:12px"><button class="btn gray" id="closeM">閉じる</button></div>`;
+  m.innerHTML=h;
+  m.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('click');openLab(b.dataset.tab);});
+  m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const [a,k]=b.dataset.act.split(':');
+    const pay=c=>{if(save.coins<c){toast('コインが足りません');return false;}save.coins-=c;return true;};
+    if(a==='res'){const r=RES.find(r=>r[0]===k),L=RS(k);if(L>=r[3]||!pay(r[4][L]))return;save.research[k]=L+1;toast(r[1]+' が Lv'+(L+1)+' になった！');}
+    else if(a==='wing1'){if(!pay(200000))return;save.wings=1;toast('僚機1号機が配備された！');}
+    else if(a==='wing2'){if(!pay(300000))return;save.wings=2;toast('僚機2号機が配備された！');}
+    else if(a==='wlv'){const wl=save.wingLv||1;if(wl>=5||!pay(50000*wl))return;save.wingLv=wl+1;toast('僚機が Lv'+(wl+1)+' になった！');}
+    else if(a==='core'){if(!pay(300000))return;save.coreSlot=true;toast('コア枠が開いた！');}
+    else if(a==='part'){const x=PTMAP[k];if(save.parts[x.id]||!pay(x.cost))return;save.parts[x.id]=true;toast(x.name+' を手に入れた！');}
+    else if(a==='deco'){if(save.deco[k]){save.deco[k]=save.deco[k]===true?'off':true;}else{const d=DECO.find(d=>d[0]===k);if(!pay(d[3]))return;save.deco[k]=true;toast(d[1]+' を手に入れた！');}applyDeco();}
+    else if(a==='ticket'){if(!pay(500000))return;const pool=PLANES.filter(p=>p.r==='UR'&&!p.secret),p=pool[Math.random()*pool.length|0];
+      const had=(save.owned[p.id]||0)>0;save.owned[p.id]=(save.owned[p.id]||0)+1;let refund=0,lvup=false;
+      if(had){if(plv(p.id)<Math.min(20,maxLv(p.id))){save.lv[p.id]=plv(p.id)+1;lvup=true;}else{refund=DUP[p.r];save.coins+=refund;}}
+      persist();refreshCoins();checkMedals();showGachaAnim([{p,isNew:!had,refund,lvup}]);return;}
+    sfx('fan1');persist();checkMedals();refreshCoins();openLab();
+  });
+  $('closeM').onclick=()=>{sfx('click');closeModal();};
 }
 
 // ---------- evolution ----------
@@ -1450,6 +1609,7 @@ addEventListener('keydown',e=>{
   if(state==='story'){if(e.code==='Enter'||e.code==='Space'||e.code==='KeyZ')advanceStory();if(e.code==='Escape'){endStory();}return;}
   if(state==='play'){
     if(e.code==='KeyX'||e.code==='KeyB')bomb();
+    if(e.code==='KeyV'||e.code==='KeyC')ultimate();
     if(e.code==='KeyP'||e.code==='Escape')setPause(!paused);
   }else if(e.code==='Enter'&&$('modal').classList.contains('hide')){
     if(state==='home'&&!$('home').classList.contains('hide'))$('bPlay').click();
@@ -1585,7 +1745,9 @@ const MEDALS=[
  ['evo1','はじめての進化','機体を1回進化させる',()=>Object.values(save.evo||{}).some(v=>v>=1),500],
  ['evo2','究極進化','機体を「極」まで進化させる',()=>Object.values(save.evo||{}).some(v=>v>=2),3000],
  ['evo5','進化マスター','5機を「極」まで進化させる',()=>Object.values(save.evo||{}).filter(v=>v>=2).length>=5,8000],
- ['partall','パーツコレクター','ショップの全パーツを集める',()=>PARTS.every(x=>x.hidden||save.parts[x.id]),3000],
+ ['partall','パーツコレクター','ショップの全パーツを集める',()=>PARTS.every(x=>x.hidden||x.special||save.parts[x.id]),3000],
+ ['awk1','目覚めし翼','機体を覚醒させる',()=>Object.keys(save.awaken||{}).length>0,20000],
+ ['res','研究者','研究所の研究をすべて終える',()=>RES.every(r=>RS(r[0])>=r[3]),30000],
  ['hidden5','ひみつハンター','隠しパーツを5つ見つける',()=>PARTS.filter(x=>x.hidden&&save.parts[x.id]).length>=5,5000],
 ];
 let medalQ=[],medalShowing=false;
@@ -1649,7 +1811,7 @@ function preLines(i){return (i%10===0?chapterLines(i):[]).concat(STORY.pre[i]||[
 
 // ---------- state ----------
 let state='home',paused=false;
-let P,cam={x:0,y:-.8},enemies=[],pb=[],eb=[],parts=[],items=[],secr=[],bombUsed=false,bossDmg0=0,featherAt=-1,snowAt=-1,props=[],clouds=[],wx=[],score=0,level=1,spawnT=0,propT=0,S=0,T=0,shake=0,flash=0,banner=null,kills=0;
+let P,cam={x:0,y:-.8},enemies=[],pb=[],eb=[],parts=[],items=[],secr=[],sbFx=null,bombUsed=false,bossDmg0=0,featherAt=-1,snowAt=-1,props=[],clouds=[],wx=[],score=0,level=1,spawnT=0,propT=0,S=0,T=0,shake=0,flash=0,banner=null,kills=0;
 const mtnH=[];for(let i=0;i<64;i++)mtnH.push(rnd(.3,1)*(i%3?0.6:1));
 const cityH=[];for(let i=0;i<90;i++)cityH.push({h:rnd(.2,1),w:rnd(.6,1.4),win:Math.random()});
 const stars=[];for(let i=0;i<160;i++)stars.push({x:Math.random()*3-1,y:Math.random(),r:Math.random()*1.4+.3,tw:Math.random()*6});
@@ -1699,6 +1861,7 @@ function payQuit(){
   P.paid=true;
   let earned=Math.floor(score/40)+kills+clears*60;
   if(mode==='hard')earned*=2;
+  earned=Math.floor(earned*(1+.1*RS('coin')));
   if(earned<=0)return 0;
   save.coins+=earned;persist();return earned;
 }
@@ -1708,6 +1871,7 @@ function gameOver(clear){
   state='over';
   let earned=Math.floor(score/40)+kills+clears*60;
   if(mode==='hard')earned*=2;
+  earned=Math.floor(earned*(1+.1*RS('coin')));
   if(mode==='secret'&&clear)earned+=30000;
   bankScore();
   if(P)P.paid=true;
@@ -1816,7 +1980,7 @@ function bossFire(b,dt){
 function hitBoss(bl,b){
   if(bl.hitBoss)return false;
   if(mode==='secret'&&b.guard){bl.dead=true;parts.push({x:bl.x,y:bl.y,z:b.z-.8,vx:0,vy:0,vz:0,life:.1,max:.1,r:.18,c:'#8ff'});return true;}
-  b.hp-=mode==='secret'?Math.min(P.ps.dmg,1.6):P.ps.dmg;if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
+  b.hp-=(mode==='secret'?Math.min(P.ps.dmg,1.6):P.ps.dmg)*(bl.m||1);if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
   parts.push({x:bl.x,y:bl.y,z:b.z-.6,vx:0,vy:0,vz:0,life:.12,max:.12,r:.22,c:'#fff'});
   if(hasAb(P.pl,'pierce'))bl.hitBoss=true;else bl.dead=true;
   return true;
@@ -1906,8 +2070,9 @@ function explode(x,y,z,n,big){
 function bomb(){
   if(!P||P.dead||P.bombs<=0||state!=='play'||paused)return;
   P.bombs--;bombUsed=true;flash=1;shake=.6;sfx('bomb');
+  const SBm=!!save.sbomb[P.pl.id];if(SBm){sbFx={t:1.6,id:P.pl.id,glow:P.pl.flame||P.pl.pal.glow,paper:!!P.pl.paper};P.inv=Math.max(P.inv,2.2);sfx('fan2');}
   for(const e of enemies){if(e.z<FAR-2){addScore(e.sc);kills++;save.stats.kills++;explode(e.x,e.y,e.z,e.kind===2?40:18,e.kind===2);e.dead=true;}}
-  if(boss&&boss.dying<=0&&boss.z<40){boss.hp=Math.max(1,boss.hp-Math.ceil(boss.mhp*.08));boss.hitT=.3;}
+  if(boss&&boss.dying<=0&&boss.z<40){boss.hp=Math.max(1,boss.hp-Math.ceil(boss.mhp*(SBm?.16:.08)));boss.hitT=.3;}
   eb.length=0;
 }
 function hurt(){
@@ -1993,6 +2158,7 @@ function update(dt){
       for(const[s,vx]of sh)pb.push({x:P.x+s,y:P.y+.02,z:PZ+.4,vx,vy:0,hits:null});
       sfx('shot');
     }
+    endgameUpdate(dt,pl,ps);
   }
   cam.x+=(P.x*.55-cam.x)*Math.min(1,dt*6);
   cam.y+=(P.y*.55-.8-cam.y)*Math.min(1,dt*6);
@@ -2035,7 +2201,7 @@ function update(dt){
       if(b.dead)continue;
       if(Math.abs(b.z-e.z)<2.2&&Math.abs(b.x-e.x)<rad+.1&&Math.abs(b.y-e.y)<rad*.6+.15){
         if(pierce){b.hits=b.hits||new Set();if(b.hits.has(e))continue;b.hits.add(e);}else b.dead=true;
-        e.hp-=ps.dmg;e.hitT=.06;sfx('hit');
+        e.hp-=ps.dmg*(b.m||1);e.hitT=.06;sfx('hit');
         parts.push({x:b.x,y:b.y,z:e.z-.2,vx:0,vy:0,vz:-e.vz,life:.12,max:.12,r:.18,c:'#fff'});
         if(e.hp<=0){
           e.dead=true;addScore(e.sc);kills++;save.stats.kills++;
@@ -2379,6 +2545,7 @@ function drawPlayer(){
   if(!P||P.dead)return;
   if(P.inv>0&&Math.floor(T*16)%2)return;
   const p=proj(P.x,P.y,PZ);
+  drawWingmen();drawUlt(p);
   drawPlane(ctx,p.x,p.y,p.s*(save.mini?.55:1),P.bank*.7,P.pitch,P.pl,T);
   if(P.shield){ctx.strokeStyle=`rgba(140,220,255,${.45+.25*Math.sin(T*6)})`;ctx.lineWidth=Math.max(2,p.s*.025);ctx.beginPath();ctx.ellipse(p.x,p.y-p.s*.05,p.s*.75,p.s*.38,0,0,6.283);ctx.stroke();
     ctx.fillStyle='rgba(140,220,255,.08)';ctx.fill();}
@@ -2565,6 +2732,7 @@ function render(){
   ctx.restore();
   drawWeather();
   if(STAGE().lightning&&lightT>0){ctx.fillStyle=`rgba(210,225,255,${lightT*.35})`;ctx.fillRect(0,0,W,H);}
+  drawSBomb();
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.8})`;ctx.fillRect(0,0,W,H);}
   if(P&&state==='play'&&P.inv>1.2&&!P.dead){ctx.fillStyle=`rgba(255,0,0,${(P.inv-1.2)*.4})`;ctx.fillRect(0,0,W,H);}
   if((state==='play'||state==='over')&&P)drawHUD();
@@ -2595,7 +2763,8 @@ function drawHUD(){
   if(hasAb(P.pl,'shield')){txt(P.shield?'バリア ON':P.shieldT>999?'バリア 使用済み':'バリア '+Math.ceil(P.shieldT)+'s',ax,abY,P.shield?'#8ae0ff':'#7a8a9a');ax+=fs*5.2;}
   if(hasAb(P.pl,'regen')){txt('修復 '+Math.ceil(20-P.regenT)+'s',ax,abY,'#8aff9a');}
   ctx.font=`bold ${fs}px system-ui,sans-serif`;
-  ctx.textAlign='right';txt('BOMB '+'●'.repeat(Math.min(P.bombs,9)),W-14,by,'#ffc43d');
+  ctx.textAlign='right';txt('BOMB '+'●'.repeat(Math.min(P.bombs,9))+(P.bombs>9?'+'+(P.bombs-9):''),W-14,by,'#ffc43d');
+  if(P.pl.awake){ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt(P.ultT>0?'必殺技 発動中！':P.ultCD>0?'必殺技 '+Math.ceil(P.ultCD)+'s':'必殺技 READY [V]',W-14,by-fs*2.5,P.ultCD>0&&P.ultT<=0?'#aaa':'#ffe14a');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
   ctx.font=`bold ${fs*.75}px system-ui,sans-serif`;txt(P.pl.name+'  Lv'+P.ps.lv,W-14,by-fs*1.1,'rgba(255,255,255,.8)');
   if(boss&&boss.z<FAR){
     const w=Math.min(W*.6,520),x=W/2-w/2,y=62;
