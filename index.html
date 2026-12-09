@@ -232,6 +232,10 @@ button{font:inherit;cursor:pointer;border:none}
 .menu2 .btn:last-child:nth-child(odd){grid-column:1/-1}
 #home h1{user-select:none;-webkit-user-select:none}
 #modal>:first-child{margin-top:auto}#modal>:last-child{margin-bottom:auto}
+.evs{color:#ffd040;text-shadow:0 0 6px rgba(255,210,80,.8)}
+.evrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}.evrow canvas{width:min(300px,40vw);border-radius:10px}.evar{font-size:30px;color:#ffd36b}
+.evtb{margin:10px auto 0;border-collapse:collapse;font-size:15px}.evtb td{padding:3px 10px;text-align:center}.evtb td:first-child{color:#9ad8ff;text-align:left}
+.hbtns .btn{white-space:nowrap;font-size:13px;padding-left:4px;padding-right:4px}
 </style>
 </head>
 <body>
@@ -477,7 +481,7 @@ const PLANES=[
  {id:'paper',name:'紙飛行機',r:'N',secret:true,paper:true,how:'ストーリーの全40ステージを★3でクリアすると手に入る',desc:'開発者がこっそり飛ばした紙飛行機。とても弱いけど、とてもかわいい。',hp:3,spd:11.5,rate:.12,pow:1,bomb:1,span:.6,wing:'delta',
   ab:['lucky'],pal:PAL('#ffffff','#c8ccd4','#9ab0d8','#ffffff','#9ab0d8','200,220,255','#ffffff','#e8ecf4')},
   // UUUR（隠しボス撃破の報酬・ガチャには出ない）
- {id:'ragnarok',name:'ラグナロク・ゼロ',r:'UUUR',secret:true,desc:'終焉龍ラグナを討った者だけが乗れる、最強の戦闘機。全能力を持つ。',hp:14,spd:13,rate:.05,pow:3,bomb:9,inv:2.4,span:.84,wing:'delta',canard:true,twin:true,eng2:true,rainbow:true,
+ {id:'ragnarok',name:'ラグナロク・ゼロ',r:'UUUR',secret:true,desc:'終焉龍ラグナを討った者だけが乗れる、最強の戦闘機。全能力を持ち、弾の威力は他の機体の1.5倍。',hp:18,spd:14.5,rate:.038,pow:3,bomb:12,inv:3,dmgMul:1.5,span:.84,wing:'delta',canard:true,twin:true,eng2:true,rainbow:true,
   ab:['homing','pierce','regen','shield','heavy','magnet','lucky'],
   pal:PAL('#24103a','#07020f','#ff3af0','#f4ecff','#3afff0','255,120,255','#ff9af8','#ffd84a')},
 ];
@@ -845,16 +849,17 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 // ---------- save ----------
 const SAVE_DEF={coins:1000,owned:{suzume:1},sel:'suzume',hi:0,unlocked:1,lastStage:0,lv:{},stars:{},hstars:{},hunlocked:1,story:true,medals:{},
-  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},feathers:{},bbox:0,nobomb:{},sealFrag:{},mini:false,starHits:0,cheatFound:false,totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,admin:false,adminGod:false};
+  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},evo:{},feathers:{},bbox:0,nobomb:{},sealFrag:{},mini:false,starHits:0,cheatFound:false,totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,admin:false,adminGod:false};
 let save=JSON.parse(JSON.stringify(SAVE_DEF));
 try{const s=JSON.parse(localStorage.getItem('skystriker_save')||'null');if(s&&s.owned){for(const k in s){if(k==='stats'||k==='endBest')Object.assign(save[k],s[k]);else save[k]=s[k];}}}catch(e){}
 if(!PMAP[save.sel])save.sel='suzume';
 function persist(){try{localStorage.setItem('skystriker_save',JSON.stringify(save))}catch(e){}}
 // 装着パーツを反映した機体データ
 function effPlane(base,eqOv){
-  const eq=eqOv||(save.equip&&save.equip[base.id]);
-  if(!eq)return base;
+  const eq=eqOv||(save.equip&&save.equip[base.id])||{},ev=evo(base.id);
+  if(!Object.keys(eq).length&&!ev)return base;
   const p=Object.assign({},base),fx={dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0};
+  p.evo=ev;if(ev)p.name=base.name+'・'+EVO_NAME[ev];
   p.ab=(base.ab||[]).slice();p.parts={};p.fx=fx;
   for(const sl in eq){
     const pt=PTMAP[eq[sl]];if(!pt||(!eqOv&&!save.parts[pt.id])||(pt.only&&pt.only!==base.id))continue;
@@ -868,12 +873,19 @@ function effPlane(base,eqOv){
 }
 const plane=()=>effPlane(PMAP[save.sel]);
 const MAXLV=10;
+// ---- 進化（3段階：通常 → 改 → 極） ----
+const EVO_NAME=['','改','極'];
+const evo=id=>(save.evo&&save.evo[id])||0;
+const maxLv=id=>MAXLV+5*evo(id);
+const EVO_COST={N:[1500,4000],R:[2500,6000],SR:[4000,10000],SSR:[7000,16000],UR:[12000,26000],UUUR:[20000,40000]};
+const evoCost=(p)=>(EVO_COST[p.r]||EVO_COST.N)[evo(p.id)];
+const EVO_FX=[{hp:0,spd:0,rate:1,dmg:1,bomb:0},{hp:1,spd:.3,rate:.95,dmg:1.1,bomb:0},{hp:2,spd:.6,rate:.9,dmg:1.2,bomb:1}];
 const plv=id=>save.lv[id]||1;
 const upCost=lv=>150*lv;
 function hasAb(pl,a){return !!(pl.ab&&pl.ab.includes(a));}
-function pstat(pl){const lv=plv(pl.id),f=pl.fx||{dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0};
-  return{hp:pl.hp+Math.floor((lv-1)/3)+f.hp,spd:pl.spd+f.spd,rate:pl.rate*(1-.015*(lv-1))*(1-f.rate),pow:Math.min(3,pl.pow+f.pow),bomb:pl.bomb+f.bomb,
-  dmg:(1+.07*(lv-1))*(hasAb(pl,'heavy')?1.6:1)*(1+f.dmg),inv:(pl.inv||1.6)+f.inv,lv};}
+function pstat(pl){const lv=plv(pl.id),f=pl.fx||{dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0},E=EVO_FX[evo(pl.id)];
+  return{hp:pl.hp+Math.floor((lv-1)/3)+f.hp+E.hp,spd:pl.spd+f.spd+E.spd,rate:pl.rate*(1-.015*(lv-1))*(1-f.rate)*E.rate,pow:Math.min(3,pl.pow+f.pow),bomb:pl.bomb+f.bomb+E.bomb,
+  dmg:(1+.07*(lv-1))*(hasAb(pl,'heavy')?1.6:1)*(1+f.dmg)*E.dmg*(pl.dmgMul||1),inv:(pl.inv||1.6)+f.inv,lv};}
 // ---- 簡易ハッシュ（コード照合用） ----
 function hcode(str){let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
@@ -950,7 +962,8 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
   if(pl.rainbow){const h=(t*90)%360;p=Object.assign({},p,{stripe:`hsl(${h},100%,62%)`,fin:`hsl(${(h+120)%360},90%,55%)`});}
   const glow=pl.flame||p.glow;
   c.save();c.translate(x,y);c.rotate(bank);
-  if(pl.paper){drawPaper(c,s,t,pitch);c.restore();return;}
+  if(pl.paper){drawPaper(c,s,t,pitch);if(pl.evo)drawEvoFx(c,s,t,pl,true);c.restore();return;}
+  if(pl.evo>=2)drawEvoAura(c,s,t);
   if(pl.rainbow){const ag=c.createRadialGradient(0,0,.05*s,0,0,.9*s);ag.addColorStop(0,`hsla(${(t*90)%360},100%,70%,.35)`);ag.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=ag;c.beginPath();c.arc(0,0,.9*s,0,6.283);c.fill();}
   const pt=-pitch*.06,fl=flame?.9+Math.random()*.25:1;
   const nozX=pl.eng2?[-.06,.06]:[0];
@@ -981,6 +994,7 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
   }
   wing(0);
   // ---- 翼パーツ ----
+  if(pl.evo)drawEvoFx(c,s,t,pl,false,dy,pt,sp,p);
   if(pp.wing==='w_tank'){for(const k of [-1,1]){c.fillStyle='#c8ccd2';c.beginPath();c.ellipse(k*sp*.42*s,(.09+dy*.42)*s,.045*s,.035*s,0,0,6.283);c.fill();c.fillStyle='#8a9098';c.fillRect((k*sp*.42-.045)*s,(.088+dy*.42)*s,.09*s,.008*s);}}
   if(pp.wing==='w_missile'){for(const k of [-1,1])for(const f of [.32,.5,.68]){const mx=k*sp*f,my=.075+dy*f;c.fillStyle='#e8ecf0';c.beginPath();c.arc(mx*s,my*s,.024*s,0,6.283);c.fill();c.fillStyle='#e0302a';c.beginPath();c.arc(mx*s,my*s,.012*s,0,6.283);c.fill();}}
   if(pp.wing==='w_ext'){c.fillStyle=p.stripe;for(const k of [-1,1])poly(c,[k*sp,-.0+dy,k*(sp+.015),-.0+dy,k*(sp+.015),-.1+dy,k*sp,-.08+dy],s);}
@@ -1063,24 +1077,25 @@ function buildHangar(){
     const p=own?effPlane(bp):bp,d=document.createElement('div'),st=pstat(p),lv=st.lv;
     d.className='hcard'+(own?'':' lock')+(save.sel===p.id?' sel':'');
     const abt=(p.ab||[]).map(a=>`<span class="abt" title="${ABDESC[a]}">${ABNAME[a]}</span>`).join('');
-    d.innerHTML=`<canvas width="360" height="200"></canvas><span class="rar r${p.r}" style="position:absolute;left:14px;top:14px">${p.r}</span>${own?`<span class="cnt">Lv ${lv}${lv>=MAXLV?' MAX':''}</span>`:''}
+    d.innerHTML=`<canvas width="360" height="200"></canvas><span class="rar r${p.r}" style="position:absolute;left:14px;top:14px">${p.r}</span>${own?`<span class="cnt">${evo(p.id)?'<b class="evs">'+'★'.repeat(evo(p.id))+'</b> ':''}Lv ${lv}/${maxLv(p.id)}</span>`:''}
       <div class="nm">${own?p.name:'？？？'}${save.sel===p.id?' <span class="rar" style="background:#ffd36b;color:#4a2100">使用中</span>':''}</div>
       <div class="ds">${own?p.desc:p.how?p.how:p.secret?'隠しボス「終焉龍ラグナ」を倒すと手に入る':'ガチャで入手できます'}</div>
       ${own&&abt?`<div class="abs">${abt}</div><div class="abd">${(p.ab||[]).map(a=>ABDESC[a]).join(' / ')}</div>`:''}
       ${own?statBar('耐久',st.hp/11)+statBar('速度',st.spd/12.5)+statBar('連射',(.125-st.rate)/.07)+statBar('火力',(st.pow/3)*.7+(st.dmg-1)*.4)+statBar('ボム',st.bomb/6):''}
       ${own&&p.parts&&Object.keys(p.parts).length?`<div class="ptags">${Object.values(p.parts).map(id=>`<span>${PTMAP[id].name}</span>`).join('')}</div>`:''}
-      ${own?`<div class="hbtns">${lv<MAXLV?`<button class="btn up" data-up="${p.id}"><i class="ci"></i>${upCost(lv)} で強化</button>`:'<div class="maxl">強化MAX</div>'}<button class="btn blue up" data-pt="${p.id}">🔧 パーツ</button></div>`:''}`;
+      ${own?`<div class="hbtns">${lv<maxLv(p.id)?`<button class="btn up" data-up="${p.id}"><i class="ci"></i>${upCost(lv)} で強化</button>`:evo(p.id)<2?`<button class="btn pink up" data-evo="${p.id}">✦ 進化 <i class="ci"></i>${evoCost(p).toLocaleString()}</button>`:'<div class="maxl">最終進化・MAX</div>'}<button class="btn blue up" data-pt="${p.id}">🔧 パーツ</button></div>`:''}`;
     drawThumb(d.querySelector('canvas'),p,!own);
     if(own)d.onclick=()=>{save.sel=p.id;persist();sfx('click');buildHangar();toast(p.name+' を選択しました');};
     const ub=d.querySelector('[data-up]');
     if(ub){ub.disabled=save.coins<upCost(lv);ub.onclick=ev=>{ev.stopPropagation();upgrade(bp);};}
+    const eb2=d.querySelector('[data-evo]');if(eb2){eb2.disabled=save.coins<evoCost(bp);eb2.onclick=ev=>{ev.stopPropagation();sfx('click');openEvolve(bp);};}
     const pb2=d.querySelector('[data-pt]');if(pb2)pb2.onclick=ev=>{ev.stopPropagation();sfx('click');openParts(bp);};
     g.appendChild(d);
   }
 }
 function upgrade(p){
   const lv=plv(p.id),c=upCost(lv);
-  if(lv>=MAXLV)return;
+  if(lv>=maxLv(p.id))return;
   if(save.coins<c){toast('コインが足りません');return;}
   save.coins-=c;save.lv[p.id]=lv+1;save.stats.upg++;persist();sfx('item');
   toast(`${p.name} が Lv${lv+1} になった！`);checkMedals();buildHangar();refreshCoins();
@@ -1099,7 +1114,7 @@ function doGacha(n){
   save.coins-=cost;save.stats.gacha+=n;
   const res=[];for(let i=0;i<n;i++)res.push(roll(n===10&&i===n-1&&!res.some(p=>RORD[p.r]>=2)));
   const out=res.map(p=>{const had=(save.owned[p.id]||0)>0;save.owned[p.id]=(save.owned[p.id]||0)+1;let refund=0,lvup=false;
-    if(had){if(plv(p.id)<MAXLV){save.lv[p.id]=plv(p.id)+1;lvup=true;}else{refund=DUP[p.r];save.coins+=refund;}}
+    if(had){if(plv(p.id)<maxLv(p.id)){save.lv[p.id]=plv(p.id)+1;lvup=true;}else{refund=DUP[p.r];save.coins+=refund;}}
     return{p,isNew:!had,refund,lvup};});
   persist();refreshCoins();checkMedals();
   showGachaAnim(out);
@@ -1244,7 +1259,7 @@ function openCode(){
     let got=c.msg;
     if(c.t==='coin')save.coins+=c.v;
     else if(c.t==='parts')c.v.forEach(id=>save.parts[id]=true);
-    else if(c.t==='ur'){const pool=PLANES.filter(p=>p.r==='UR'),p=pool[Math.random()*pool.length|0];if(save.owned[p.id]&&plv(p.id)<MAXLV)save.lv[p.id]=plv(p.id)+1;save.owned[p.id]=(save.owned[p.id]||0)+1;got=`UR「${p.name}」`;}
+    else if(c.t==='ur'){const pool=PLANES.filter(p=>p.r==='UR'),p=pool[Math.random()*pool.length|0];if(save.owned[p.id]&&plv(p.id)<maxLv(p.id))save.lv[p.id]=plv(p.id)+1;save.owned[p.id]=(save.owned[p.id]||0)+1;got=`UR「${p.name}」`;}
     persist();checkMedals();refreshCoins();sfx('fan1');msg('🎁 '+got+' を受け取りました！',true);inp.value='';
   };
   $('codeGo').onclick=go;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go();};
@@ -1258,7 +1273,7 @@ function openAdmin(){
     <div class="admgrid">
       <button class="btn" data-a="coin">コイン +100,000</button>
       <button class="btn pink" data-a="planes">全機体を入手（UUURも）</button>
-      <button class="btn blue" data-a="lv">全機体を Lv10 に</button>
+      <button class="btn blue" data-a="lv">全機体を最終進化・最大Lvに</button>
       <button class="btn green" data-a="parts">全パーツを入手</button>
       <button class="btn blue" data-a="stages">全ステージ解放（ハード含む）</button>
       <button class="btn pink" data-a="score">累計スコア +1億</button>
@@ -1271,7 +1286,7 @@ function openAdmin(){
       const a=b.dataset.a;sfx('item');
       if(a==='coin')save.coins+=100000;
       else if(a==='planes')PLANES.forEach(p=>save.owned[p.id]=Math.max(1,save.owned[p.id]||0));
-      else if(a==='lv')PLANES.forEach(p=>{if(save.owned[p.id])save.lv[p.id]=MAXLV;});
+      else if(a==='lv')PLANES.forEach(p=>{if(save.owned[p.id]){save.evo[p.id]=2;save.lv[p.id]=maxLv(p.id);}});
       else if(a==='parts')PARTS.forEach(x=>save.parts[x.id]=true);
       else if(a==='stages'){save.unlocked=NST;save.hunlocked=NST;save.allClear=true;}
       else if(a==='score')save.totalScore=(save.totalScore||0)+1e8;
@@ -1286,6 +1301,45 @@ function openAdmin(){
     $('closeM').onclick=()=>{sfx('click');closeModal();};
   };
   draw();
+}
+
+// ---------- evolution ----------
+function drawEvoAura(c,s,t){const r=.85*s,g=c.createRadialGradient(0,0,.1*s,0,0,r);g.addColorStop(0,'rgba(255,220,90,.35)');g.addColorStop(1,'rgba(255,220,90,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,6.283);c.fill();
+  c.fillStyle='rgba(255,240,170,.9)';for(let i=0;i<5;i++){const a=t*1.3+i*1.2566,rr=(.55+.08*Math.sin(t*3+i))*s;c.beginPath();c.arc(Math.cos(a)*rr,Math.sin(a)*rr*.45,Math.max(1,.012*s),0,6.283);c.fill();}}
+function drawEvoFx(c,s,t,pl,paper,dy=0,pt=0,sp=.6,p=pl.pal){
+  if(paper){c.strokeStyle=pl.evo>=2?'#ffd040':'#4fa8ff';c.lineWidth=Math.max(1,.01*s);c.beginPath();c.moveTo(-.6*s,.06*s);c.lineTo(0,-.02*s);c.lineTo(.6*s,.06*s);c.stroke();return;}
+  // 改：翼端の翼端板と光る誘導灯・翼のラインが光る
+  const gc=pl.evo>=2?'255,215,80':'90,190,255';
+  for(const k of [-1,1]){c.fillStyle=pl.evo>=2?'#ffd040':p.accent;poly(c,[k*(sp-.02),.0+dy,k*(sp+.01),-.13+dy,k*(sp+.03),.01+dy],s);
+    c.fillStyle=`rgba(${gc},${.6+.4*Math.sin(t*6+k)})`;c.beginPath();c.arc(k*(sp+.015)*s,(-.12+dy)*s,.022*s,0,6.283);c.fill();}
+  c.strokeStyle=`rgba(${gc},.85)`;c.lineWidth=Math.max(1,.012*s);c.beginPath();c.moveTo(-sp*.9*s,(.035+dy*.9)*s);c.lineTo(-.12*s,.0);c.moveTo(sp*.9*s,(.035+dy*.9)*s);c.lineTo(.12*s,0);c.stroke();
+  // 極：背中の王冠フィンと金のV字ライン
+  if(pl.evo>=2){c.fillStyle='#ffd040';for(const k of [-1,1])poly(c,[k*.05,-.08+pt,k*.15,-.24+pt,k*.1,-.07+pt],s);
+    c.strokeStyle='rgba(255,240,180,.9)';c.lineWidth=Math.max(1,.008*s);c.beginPath();c.moveTo(-.25*s,.07*s);c.lineTo(0,.16*s);c.lineTo(.25*s,.07*s);c.stroke();}
+}
+function openEvolve(bp){
+  const e=evo(bp.id);if(e>=2)return;
+  const cost=evoCost(bp),m=$('modal');m.classList.remove('hide');m.onclick=null;
+  const cur=effPlane(bp),st0=pstat(cur);
+  save.evo[bp.id]=e+1;const nxt=effPlane(bp),st1=pstat(nxt);save.evo[bp.id]=e;if(!e)delete save.evo[bp.id];
+  const row=(n,a,b,f=x=>x)=>`<tr><td>${n}</td><td>${f(a)}</td><td>→</td><td style="color:#7fffb0">${f(b)}</td></tr>`;
+  m.innerHTML=`<h2 style="margin:0 0 6px">進化</h2><div class="note" style="margin:0 0 10px">${cur.name}　→　<b style="color:#ffd36b">${bp.name}・${EVO_NAME[e+1]}</b></div>
+   <div class="evrow"><canvas id="evA" width="300" height="170"></canvas><span class="evar">➜</span><canvas id="evB" width="300" height="170"></canvas></div>
+   <table class="evtb">${row('最大Lv',maxLv(bp.id),maxLv(bp.id)+5)}${row('耐久',st0.hp,st1.hp)}${row('速度',st0.spd,st1.spd,x=>x.toFixed(1))}${row('火力',st0.dmg,st1.dmg,x=>'×'+x.toFixed(2))}${row('連射',st0.rate,st1.rate,x=>(1/x).toFixed(1)+'発/秒')}${row('ボム',st0.bomb,st1.bomb)}</table>
+   <div class="note" style="margin:8px 0">見た目も変わります${e+1===2?'（金のオーラと王冠フィン）':'（光る翼端板とライン）'}。Lvはそのまま、最大Lvが5上がります。</div>
+   <div class="row"><button class="btn pink" id="evGo"${save.coins<cost?' disabled':''}>✦ <i class="ci"></i>${cost.toLocaleString()} で進化する</button><button class="btn gray" id="closeM">やめる</button></div>`;
+  animPreview($('evA'),()=>cur);
+  const cb=$('evB').getContext('2d');const fB=now=>{if(!$('evB'))return;const t=now/1000;const g=cb.createLinearGradient(0,0,0,170);g.addColorStop(0,RBG[bp.r][0]);g.addColorStop(1,RBG[bp.r][1]);cb.fillStyle=g;cb.fillRect(0,0,300,170);
+    drawPlane(cb,150,98+Math.sin(t*1.5)*3,150,Math.sin(t*.8)*.18,0,nxt,t,true);requestAnimationFrame(fB);};requestAnimationFrame(fB);
+  $('closeM').onclick=()=>{sfx('click');closeModal();};
+  $('evGo').onclick=()=>{
+    if(save.coins<cost){toast('コインが足りません');return;}
+    save.coins-=cost;save.evo[bp.id]=e+1;persist();sfx('fan2');checkMedals();refreshCoins();
+    m.innerHTML=`<div class="uuur-title">✦ 進化成功！ ✦</div><div class="card ${bp.r}" style="width:min(360px,86vw);text-align:center;padding:10px"><canvas id="evC" width="520" height="300" style="width:100%"></canvas>
+      <div class="nm" style="font-size:22px;font-weight:900">${bp.name}・${EVO_NAME[e+1]}</div><div class="ex">最大Lv ${maxLv(bp.id)} ／ 耐久・速度・火力・連射がアップ</div></div>
+      <div class="row" style="margin-top:14px"><button class="btn gray" id="closeM">閉じる</button></div>`;
+    flash=1;animPreview($('evC'),()=>effPlane(bp));$('closeM').onclick=()=>{sfx('click');closeModal();};
+  };
 }
 
 // ---------- hidden items ----------
@@ -1528,6 +1582,9 @@ const MEDALS=[
  ['tot1e8','億の翼','累計スコア1億に到達',()=>(save.totalScore||0)>=1e8,5000],
  ['ragna','終焉を討つ者','隠しボス「終焉龍ラグナ」を倒す',()=>!!save.secretBeat,10000],
  ['part1','メカニック','パーツを1つ手に入れる',()=>PARTS.some(x=>save.parts[x.id]),200],
+ ['evo1','はじめての進化','機体を1回進化させる',()=>Object.values(save.evo||{}).some(v=>v>=1),500],
+ ['evo2','究極進化','機体を「極」まで進化させる',()=>Object.values(save.evo||{}).some(v=>v>=2),3000],
+ ['evo5','進化マスター','5機を「極」まで進化させる',()=>Object.values(save.evo||{}).filter(v=>v>=2).length>=5,8000],
  ['partall','パーツコレクター','ショップの全パーツを集める',()=>PARTS.every(x=>x.hidden||save.parts[x.id]),3000],
  ['hidden5','ひみつハンター','隠しパーツを5つ見つける',()=>PARTS.filter(x=>x.hidden&&save.parts[x.id]).length>=5,5000],
 ];
