@@ -414,7 +414,7 @@ body.gold-ui .btn{outline:2px solid #ffd040;outline-offset:-3px}
 function PAL(main,dark,accent,light,canopy,glow,shot,fin){return{body:light,body2:dark,wing:main,wingD:dark,stripe:accent,fin:fin||dark,canopy:canopy,glow:glow,shot:shot};}
 // wing: normal / delta / gull / anhedral / bi   eng2: 双発  canard: 前翼  twin: 双垂直尾翼
 // ab: 能力 homing(追尾) pierce(貫通) regen(自動回復) shield(バリア) magnet(アイテム吸引) heavy(高威力) lucky(ドロップ率UP)
-const ABNAME={homing:'追尾弾',pierce:'貫通弾',regen:'自動修復',shield:'バリア',magnet:'アイテム吸引',heavy:'重弾',lucky:'幸運',bombgen:'ボム補充'};
+const ABNAME={homing:'追尾弾',pierce:'貫通弾',regen:'自動修復',shield:'バリア',magnet:'アイテム吸引',heavy:'重弾',lucky:'幸運',bombgen:'ボム補充',breaker:'バリア破壊'};
 const ABDESC={homing:'弾が近くの敵を追いかける',pierce:'弾が敵を貫通する',regen:'20秒ごとにHPが1回復',shield:'15秒ごとに1回だけ攻撃を防ぐ',magnet:'アイテムを遠くから引き寄せる',heavy:'弾の威力が1.6倍',lucky:'アイテムが出やすく、スコア1.2倍',bombgen:'30秒ごとにボムが1つ増える'};
 const PLANES=[
  // ---- 初期の9機 ----
@@ -544,6 +544,7 @@ const PARTS=[
  {id:'t_radar',slot:'top',name:'レーダードーム',r:'R',cost:1500,desc:'背中に円盤レーダー。アイテムを引き寄せる',fx:{ab:'magnet'}},
  {id:'t_cannon',slot:'top',name:'ツインキャノン',r:'SR',cost:3500,desc:'背中に2門の砲。最初からパワー+1',fx:{pow:1}},
  {id:'t_seeker',slot:'top',name:'シーカーアンテナ',r:'SR',cost:4000,desc:'敵を探すアンテナ。弾が敵を追いかける',fx:{ab:'homing'}},
+ {id:'w_breaker',slot:'wing',name:'ブレイカーウィング',r:'UR',hidden:true,cost:0,desc:'翼に赤い破砕刃。ボスのバリアに弾を当て続けると、バリアを壊せる（約80発）',fx:{ab:'breaker'}},
  {id:'t_charger',slot:'top',name:'必殺チャージャー',r:'UR',hidden:true,cost:0,desc:'背中に光るチャージ結晶。必殺技の待ち時間-20%',fx:{ult:.2}},
  {id:'t_shield',slot:'top',name:'バリア発生器',r:'SSR',cost:6000,desc:'光る球体。15秒ごとに攻撃を1回防ぐ',fx:{ab:'shield'}},
  {id:'e_after',slot:'engine',name:'アフターバーナー',r:'N',cost:800,desc:'炎が青くなる。速度+0.8',fx:{spd:.8},flame:'80,160,255'},
@@ -1079,6 +1080,7 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
   if(pp.wing==='w_tank'){for(const k of [-1,1]){c.fillStyle='#c8ccd2';c.beginPath();c.ellipse(k*sp*.42*s,(.09+dy*.42)*s,.045*s,.035*s,0,0,6.283);c.fill();c.fillStyle='#8a9098';c.fillRect((k*sp*.42-.045)*s,(.088+dy*.42)*s,.09*s,.008*s);}}
   if(pp.wing==='w_missile'){for(const k of [-1,1])for(const f of [.32,.5,.68]){const mx=k*sp*f,my=.075+dy*f;c.fillStyle='#e8ecf0';c.beginPath();c.arc(mx*s,my*s,.024*s,0,6.283);c.fill();c.fillStyle='#e0302a';c.beginPath();c.arc(mx*s,my*s,.012*s,0,6.283);c.fill();}}
   if(pp.wing==='w_ext'){c.fillStyle=p.stripe;for(const k of [-1,1])poly(c,[k*sp,-.0+dy,k*(sp+.015),-.0+dy,k*(sp+.015),-.1+dy,k*sp,-.08+dy],s);}
+  if(pp.wing==='w_breaker'){const pu=.6+.4*Math.sin(t*8);for(const k of [-1,1]){for(const f of [.45,.7]){c.fillStyle='#3a0a0a';poly(c,[k*sp*f-.03*k,-.01+dy*f,k*sp*f+.01*k,-.12+dy*f,k*sp*f+.035*k,-.01+dy*f],s);c.fillStyle=`rgba(255,${60+pu*60|0},40,${pu})`;poly(c,[k*sp*f-.012*k,-.02+dy*f,k*sp*f+.008*k,-.1+dy*f,k*sp*f+.02*k,-.02+dy*f],s);}c.fillStyle=`rgba(255,80,40,${.8*pu})`;poly(c,[k*(sp-.02),-.02+dy,k*(sp+.12),-.06+dy,k*(sp+.1),.0+dy,k*(sp-.02),.03+dy],s);}}
   if(pp.wing==='w_blade'){const g2=`rgba(140,255,255,${.75+.25*Math.sin(t*10)})`;c.fillStyle=g2;for(const k of [-1,1])poly(c,[k*(sp-.03),-.015+pt*2+dy,k*(sp+.2),-.07+pt*2+dy,k*(sp+.16),-.02+pt*2+dy,k*(sp-.03),.04+pt*2+dy],s);
     c.fillStyle='#fff';for(const k of [-1,1])poly(c,[k*(sp),.0+pt*2+dy,k*(sp+.17),-.06+pt*2+dy,k*(sp),.02+pt*2+dy],s);}
   if(pp.wing==='b_mother'){for(const k of [-1,1])for(const f of [.35,.6,.85]){c.fillStyle='#3a1050';poly(c,[k*sp*f-.035*k,.02+dy*f,k*sp*f,.13+dy*f,k*sp*f+.035*k,.02+dy*f],s);
@@ -1668,6 +1670,7 @@ function openSecrets(){
    ['🎮','隠しコマンド',save.cheatFound?(save.mini?'ミニモード ON':'ミニモード OFF'):'？？？',save.cheatFound,save.cheatFound?'ホーム画面で ↑↑↓↓ S K Y、またはタイトル文字を7回タップでON/OFF':'ホーム画面で、ある操作をすると…（タイトル文字もあやしい）'],
    ['⛄','ゆきだるま',has('t_snowman')?'入手済み':'未入手',has('t_snowman'),'雪のステージに、たまに雪だるまが立っている。3発当てると…'],
    ['✈','開発者の機体',`★3 ${st3} / 40`,!!save.owned.paper,'ストーリーの全40ステージを★3でクリアすると、あの機体が…'],
+   ['🛡','ブレイカーウィング',has('w_breaker')?'入手済み':'未入手',has('w_breaker'),'終焉龍ラグナを、ボムを1回も使わずに倒すとごくまれに落とす（被弾もしなければ確率アップ）'],
    ['⚡','必殺チャージャー',has('t_charger')?'入手済み':'未入手',has('t_charger'),'終焉龍ラグナを倒すと、まれに落とす（1回も被弾せずに倒すと必ず落とす）'],
    ['🐉','終焉の鱗',has('r_scale')?'入手済み':'未入手',has('r_scale'),'終焉龍ラグナのバリアが消えている間に、被弾せず120発以上当て続けるとまれに落ちる（ラグナロク・ゼロ専用）'],
   ];
@@ -2092,6 +2095,7 @@ function bossFire(b,dt){
 }
 function hitBoss(bl,b){
   if(bl.hitBoss)return false;
+  if(SEC()&&b.guard&&hasAb(P.pl,'breaker')){b.bk=(b.bk||0)+(bl.m?.5:1);if(b.bk>=80){b.bk=0;b.guard=false;b.gT=0;b.combo=0;b.scaleRolled=false;flash=.5;shake=.5;sfx('bomb');explode(b.x,b.y,b.z-1,40,true);banner={text:'バリア破壊！',sub:mode==='god'?'今だ、必殺技[V]！':'今だ、撃て！',t:1.4,small:true};}}
   if(mode==='god'||SEC()&&b.guard){bl.dead=true;parts.push({x:bl.x,y:bl.y,z:b.z-.8,vx:0,vy:0,vz:0,life:.1,max:.1,r:.18,c:'#8ff'});return true;}
   b.hp-=(mode==='god'?Math.min(P.ps.dmg,1.4):SEC()?Math.min(P.ps.dmg,1.6):P.ps.dmg)*(bl.m||1);if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
   parts.push({x:bl.x,y:bl.y,z:b.z-.6,vx:0,vy:0,vz:0,life:.12,max:.12,r:.22,c:'#fff'});
@@ -2156,6 +2160,7 @@ function stageClear(){
   }
   else if(mode==='secret'){
     if(!save.parts.t_charger&&(dmgTaken===0||Math.random()<.2))gainHidden('t_charger');
+    if(!save.parts.w_breaker&&!bombUsed&&((dmgTaken===0&&Math.random()<.5)||Math.random()<.05))gainHidden('w_breaker');
     const first=!save.owned.ragnarok;save.secretBeat=true;save.owned.ragnarok=(save.owned.ragnarok||0)+1;
     banner={text:'LEGEND DEFEATED',sub:first?'UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナ 撃破！',t:3.6};clearT=4;
   }
@@ -2939,6 +2944,7 @@ function drawHUD(){
     const w=Math.min(W*.6,520),x=W/2-w/2,y=62;
     ctx.textAlign='center';ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt('BOSS  '+st.boss+(SEC()?'  PHASE '+boss.phase+'/3':''),W/2,y-fs*.95,'#ff8a8a');
     if(SEC()&&!boss.dying)txt(boss.guard?'バリア中…よけて耐えろ！':mode==='god'?'▶ バリアが消えた！必殺技[V]を撃て！':'▶ バリアが消えた！今だ、撃て！',W/2,y+fs*1.9,boss.guard?'#8fefff':'#ffe14a');
+    if(SEC()&&!boss.dying&&boss.guard&&hasAb(P.pl,'breaker'))txt('バリア破壊 '+Math.min(99,Math.floor((boss.bk||0)/80*100))+'%',W/2,y+fs*3.1,'#ff8a5a');
     ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-2,y-2,w+4,12);
     const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#ff3a3a');g.addColorStop(1,'#ffb03a');
     ctx.fillStyle=g;ctx.fillRect(x,y,w*Math.max(0,boss.hp)/boss.mhp,8);
