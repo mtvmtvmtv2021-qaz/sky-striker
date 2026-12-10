@@ -544,6 +544,7 @@ const PARTS=[
  {id:'t_radar',slot:'top',name:'レーダードーム',r:'R',cost:1500,desc:'背中に円盤レーダー。アイテムを引き寄せる',fx:{ab:'magnet'}},
  {id:'t_cannon',slot:'top',name:'ツインキャノン',r:'SR',cost:3500,desc:'背中に2門の砲。最初からパワー+1',fx:{pow:1}},
  {id:'t_seeker',slot:'top',name:'シーカーアンテナ',r:'SR',cost:4000,desc:'敵を探すアンテナ。弾が敵を追いかける',fx:{ab:'homing'}},
+ {id:'t_charger',slot:'top',name:'必殺チャージャー',r:'UR',hidden:true,cost:0,desc:'背中に光るチャージ結晶。必殺技の待ち時間-20%',fx:{ult:.2}},
  {id:'t_shield',slot:'top',name:'バリア発生器',r:'SSR',cost:6000,desc:'光る球体。15秒ごとに攻撃を1回防ぐ',fx:{ab:'shield'}},
  {id:'e_after',slot:'engine',name:'アフターバーナー',r:'N',cost:800,desc:'炎が青くなる。速度+0.8',fx:{spd:.8},flame:'80,160,255'},
  {id:'e_turbo',slot:'engine',name:'ターボエンジン',r:'R',cost:2000,desc:'炎が緑になる。連射+10%',fx:{rate:.1},flame:'110,255,130'},
@@ -580,6 +581,7 @@ for(const p of PARTS)PTMAP[p.id]=p;
 PARTS.push(
  {id:'c_regen',slot:'core',name:'再生コア',r:'SSR',special:true,cost:100000,desc:'20秒ごとに耐久が1回復・耐久+1',fx:{ab:'regen',hp:1},glow:'90,255,140'},
  {id:'c_bomb',slot:'core',name:'ボム炉心',r:'SSR',special:true,cost:150000,desc:'30秒ごとにボムが1つ増える',fx:{ab:'bombgen'},glow:'255,190,60'},
+ {id:'c_ult',slot:'core',name:'必殺コア',r:'UR',special:true,cost:3000000,desc:'必殺技のエネルギーをためる炉心。終焉龍ラグナを倒した人だけが買える。必殺技の待ち時間-40%',fx:{ult:.4},glow:'255,150,40'},
  {id:'c_power',slot:'core',name:'オーバーコア',r:'UR',special:true,cost:120000,desc:'最初からパワーMAX・火力+10%',fx:{pow:2,dmg:.1},glow:'255,80,80'},
  {id:'p_diamond',slot:'paint',name:'ダイヤモンド塗装',r:'UUUR',special:true,cost:1000000,desc:'伝説の最高級カラー。キラキラ輝き、飛んだ跡に光の粒。火力+10%・耐久+1・速度+0.5',fx:{dmg:.1,hp:1,spd:.5},
   pal:PAL('#e8f8ff','#7ab8d8','#ffffff','#ffffff','#3a9ad8','180,240,255','#c8f4ff','#a8e0ff')}
@@ -926,7 +928,7 @@ function persist(){try{localStorage.setItem('skystriker_save',JSON.stringify(sav
 function effPlane(base,eqOv){
   const eq=eqOv||(save.equip&&save.equip[base.id])||{},ev=evo(base.id);
   if(!Object.keys(eq).length&&!ev&&!awk(base.id))return base;
-  const p=Object.assign({},base),fx={dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0};
+  const p=Object.assign({},base),fx={dmg:0,hp:0,spd:0,rate:0,pow:0,bomb:0,inv:0,ult:0};
   p.evo=ev;if(ev)p.name=base.name+'・'+EVO_NAME[ev];p.awake=awk(base.id);if(p.awake)p.name=base.name+'・覚醒';
   p.ab=(base.ab||[]).slice();p.parts={};p.fx=fx;
   for(const sl in eq){
@@ -1106,6 +1108,7 @@ function drawPlane(c,x,y,s,bank,pitch,pl,t,flame=true){
   c.fillStyle='rgba(220,240,255,.7)';c.beginPath();c.ellipse(-.015*s,(-.095+pt)*s,.018*s,.01*s,0,0,6.283);c.fill();
   // ---- 上部パーツ ----
   if(pp.top==='t_cannon'){for(const k of [-1,1]){c.fillStyle='#3a3f48';c.fillRect((k*.06-.016)*s,(-.17+pt)*s,.032*s,.1*s);c.fillStyle='#1a1d22';c.beginPath();c.arc(k*.06*s,(-.17+pt)*s,.016*s,0,6.283);c.fill();c.fillStyle='#ffb040';c.beginPath();c.arc(k*.06*s,(-.17+pt)*s,.007*s,0,6.283);c.fill();}}
+  if(pp.top==='t_charger'){const pu=.5+.5*Math.sin(t*5);c.fillStyle='#4a505a';c.fillRect(-.012*s,(-.17+pt)*s,.024*s,.06*s);c.fillStyle=`rgba(255,${150+pu*80|0},40,${.35+.3*pu})`;c.beginPath();c.arc(0,(-.2+pt)*s,.05*s*(1+.2*pu),0,6.283);c.fill();c.fillStyle='#ffd27a';c.beginPath();c.moveTo(0,(-.26+pt)*s);c.lineTo(.025*s,(-.2+pt)*s);c.lineTo(0,(-.15+pt)*s);c.lineTo(-.025*s,(-.2+pt)*s);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,(-.205+pt)*s,.01*s,0,6.283);c.fill();}
   if(pp.top==='t_radar'){c.fillStyle='#5a6270';c.fillRect(-.008*s,(-.2+pt)*s,.016*s,.08*s);c.save();c.translate(0,(-.21+pt)*s);c.scale(1,.35);c.fillStyle='#d8dde4';c.beginPath();c.arc(0,0,.11*s,0,6.283);c.fill();
     c.strokeStyle=p.stripe;c.lineWidth=.012*s;c.beginPath();c.arc(0,0,.11*s,t*2,t*2+1.5);c.stroke();c.restore();}
   if(pp.top==='t_seeker'){c.strokeStyle='#c8ccd2';c.lineWidth=Math.max(1,.008*s);for(const k of [-1,1]){c.beginPath();c.moveTo(k*.03*s,(-.09+pt)*s);c.lineTo(k*.1*s,(-.27+pt)*s);c.stroke();
@@ -1248,7 +1251,7 @@ function partDrop(){
 function closeModal(){const m=$('modal');m.classList.add('hide');m.innerHTML='';m.onclick=null;refreshCoins();if(!$('hangar').classList.contains('hide'))buildHangar();if(!$('home').classList.contains('hide'))refreshHome();}
 function fxText(fx){const o=[];if(!fx)return '';
   if(fx.dmg)o.push('火力+'+Math.round(fx.dmg*100)+'%');if(fx.hp)o.push('耐久+'+fx.hp);if(fx.spd)o.push('速度+'+fx.spd);if(fx.rate)o.push('連射+'+Math.round(fx.rate*100)+'%');
-  if(fx.pow)o.push('パワー+'+fx.pow);if(fx.bomb)o.push('ボム+'+fx.bomb);if(fx.inv)o.push('無敵+'+fx.inv+'秒');if(fx.ab)o.push(ABNAME[fx.ab]);return o.join('・');}
+  if(fx.pow)o.push('パワー+'+fx.pow);if(fx.bomb)o.push('ボム+'+fx.bomb);if(fx.inv)o.push('無敵+'+fx.inv+'秒');if(fx.ult)o.push('必殺技の待ち時間-'+Math.round(fx.ult*100)+'%');if(fx.ab)o.push(ABNAME[fx.ab]);return o.join('・');}
 let prevAnim=null;
 function animPreview(cvs,getPl){
   cancelAnimationFrame(prevAnim);
@@ -1425,7 +1428,7 @@ function endgameUpdate(dt,pl,ps){
   if(pl.awake||mode==='god'){const ub=$('ultBtn');if(ub.classList.contains('hide')&&!paused)ub.classList.remove('hide');ub.style.opacity=P.ultCD>0&&!(P.ultT>0)?.45:1;if(P.ultCD===undefined)P.ultCD=mode==='god'?3:8;if(P.ultT>0){P.ultT-=dt;ultBeam(dt,ps);}else P.ultCD=Math.max(0,P.ultCD-dt);}
   if(save.parts&&pl.parts&&pl.parts.paint==='p_diamond'&&Math.random()<dt*25)parts.push({x:P.x+rnd(-.7,.7),y:P.y+rnd(-.05,.12),z:PZ+.2,vx:0,vy:0,vz:-7,life:.35,max:.35,r:.06,c:'#e8fbff'});
 }
-function ultimate(){if(mode==='guest')return;if(!P||P.dead||state!=='play'||paused||!(P.pl.awake||mode==='god')||P.ultCD>0||P.ultT>0)return;P.ultT=3;P.ultCD=mode==='god'?12:30;flash=.6;shake=.8;sfx('big');banner={text:'必殺技！',sub:P.pl.name,t:1.4};}
+function ultimate(){if(mode==='guest')return;if(!P||P.dead||state!=='play'||paused||!(P.pl.awake||mode==='god')||P.ultCD>0||P.ultT>0)return;P.ultT=3;P.ultCD=(mode==='god'?12:30)*(1-Math.min(.7,(P.pl.fx&&P.pl.fx.ult)||0));flash=.6;shake=.8;sfx('big');banner={text:'必殺技！',sub:P.pl.name,t:1.4};}
 function ultBeam(dt,ps){
   const w=1.5;
   for(const e of enemies){if(e.dead||e.z>FAR-2)continue;
@@ -1506,8 +1509,8 @@ function openLab(tab){
     h+=item('僚機の強化','僚機の連射と威力が上がる（Lv5で金色の翼に）',`Lv ${wl}/5`,wl>=5?done('強化MAX'):wn<1?none('僚機を配備すると強化できます'):buyBtn('wlv',50000*wl,'強化する'),wl>=5);}
   else if(labTab==='sp'){
     h+=item('コア枠を開く','全機体に5つ目のパーツ枠「コア」が増える','',save.coreSlot?done('開放済み'):buyBtn('core',300000,'開放する'),save.coreSlot);
-    for(const x of PARTS.filter(x=>x.special)){const own=!!save.parts[x.id],need=x.slot==='core'&&!save.coreSlot;
-      h+=item(x.name,x.desc,PSLOT[x.slot]+'・'+x.r,own?done('所持済み（格納庫の🔧パーツで装着）'):need?none('コア枠を開くと買えます'):buyBtn('part:'+x.id,x.cost,'買う'),own);}}
+    for(const x of PARTS.filter(x=>x.special)){const own=!!save.parts[x.id],need=x.slot==='core'&&!save.coreSlot,lockR=x.id==='c_ult'&&!save.secretBeat;
+      h+=item(x.name,x.desc,PSLOT[x.slot]+'・'+x.r,own?done('所持済み（格納庫の🔧パーツで装着）'):need?none('コア枠を開くと買えます'):lockR?none('終焉龍ラグナを倒すと買えます'):buyBtn('part:'+x.id,x.cost,'買う'),own);}}
   else if(labTab==='gold'){for(const [k,n,d,c] of DECO){const v=save.deco[k];
     h+=item(n,d,v?(v===true?'ON':'OFF'):'',v?`<button class="btn gray" data-act="deco:${k}">${v===true?'OFFにする':'ONにする'}</button>`:buyBtn('deco:'+k,c,'買う'),!!v);}}
   else{h+=item('UR確定チケット','URの機体が必ず出るガチャを1回引く（ダブったらLvアップかコイン）','',buyBtn('ticket',500000,'引く'),false);}
@@ -1665,6 +1668,7 @@ function openSecrets(){
    ['🎮','隠しコマンド',save.cheatFound?(save.mini?'ミニモード ON':'ミニモード OFF'):'？？？',save.cheatFound,save.cheatFound?'ホーム画面で ↑↑↓↓ S K Y、またはタイトル文字を7回タップでON/OFF':'ホーム画面で、ある操作をすると…（タイトル文字もあやしい）'],
    ['⛄','ゆきだるま',has('t_snowman')?'入手済み':'未入手',has('t_snowman'),'雪のステージに、たまに雪だるまが立っている。3発当てると…'],
    ['✈','開発者の機体',`★3 ${st3} / 40`,!!save.owned.paper,'ストーリーの全40ステージを★3でクリアすると、あの機体が…'],
+   ['⚡','必殺チャージャー',has('t_charger')?'入手済み':'未入手',has('t_charger'),'終焉龍ラグナを倒すと、まれに落とす（1回も被弾せずに倒すと必ず落とす）'],
    ['🐉','終焉の鱗',has('r_scale')?'入手済み':'未入手',has('r_scale'),'終焉龍ラグナのバリアが消えている間に、被弾せず120発以上当て続けるとまれに落ちる（ラグナロク・ゼロ専用）'],
   ];
   let h=`<h2 style="margin:0 0 4px">ひみつ</h2><div class="note" style="margin:0 0 10px">見つけた隠しアイテム ${rows.filter(r=>r[3]).length} / ${rows.length}</div><div class="secgrid">`;
@@ -2151,6 +2155,7 @@ function stageClear(){
     banner={text:'GOD DEFEATED',sub:first?'GOD「ゴッド・オリジン」を手に入れた！':'創世神アルケー 撃破！',t:3.6};clearT=4;
   }
   else if(mode==='secret'){
+    if(!save.parts.t_charger&&(dmgTaken===0||Math.random()<.2))gainHidden('t_charger');
     const first=!save.owned.ragnarok;save.secretBeat=true;save.owned.ragnarok=(save.owned.ragnarok||0)+1;
     banner={text:'LEGEND DEFEATED',sub:first?'UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナ 撃破！',t:3.6};clearT=4;
   }
