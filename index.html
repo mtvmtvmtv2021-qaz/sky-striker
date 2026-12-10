@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>スカイ・ストライカー｜無料で遊べるブラウザ3Dシューティングゲーム</title>
 <meta name="description" content="無料・登録不要でブラウザから遊べる3Dシューティングゲーム。戦闘機を後ろから見る迫力の視点で、ストーリー付きの全40ステージとボス戦に挑もう。機体ガチャで39種類の戦闘機を集めて強化、エンドレスやボスラッシュなどやり込み要素も満載。PC・スマホ対応。">
 <link rel="canonical" href="https://mtvmtvmtv2021-qaz.github.io/sky-striker/">
@@ -908,7 +910,22 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const SAVE_DEF={coins:1000,owned:{suzume:1},sel:'suzume',hi:0,unlocked:1,lastStage:0,lv:{},stars:{},hstars:{},hunlocked:1,story:true,medals:{},
   stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},evo:{},awaken:{},sbomb:{},partLv:{},coreSlot:false,research:{},wings:0,wingLv:1,deco:{},feathers:{},bbox:0,nobomb:{},sealFrag:{},mini:false,starHits:0,cheatFound:false,totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,ruby:0,godBeat:false,admin:false,adminGod:false};
 let save=JSON.parse(JSON.stringify(SAVE_DEF));
-try{const s=JSON.parse(localStorage.getItem('skystriker_save')||'null');if(s&&s.owned){for(const k in s){if(k==='stats'||k==='endBest')Object.assign(save[k],s[k]);else save[k]=s[k];}}}catch(e){}
+const BADK=k=>k==='__proto__'||k==='constructor'||k==='prototype';
+const safeParse=t=>JSON.parse(t,(k,v)=>BADK(k)?undefined:v);
+function cleanSave(s){
+  if(!s||typeof s!=='object'||Array.isArray(s)||typeof s.owned!=='object')return;
+  for(const k of Object.keys(s)){
+    if(BADK(k))continue;const v=s[k],d=SAVE_DEF[k];
+    if(d!==undefined){
+      if(typeof d==='number'){if(typeof v==='number'&&isFinite(v))save[k]=Math.max(0,Math.min(v,1e15));continue;}
+      if(typeof d==='boolean'){save[k]=!!v;continue;}
+      if(typeof d==='string'){if(typeof v==='string')save[k]=v.slice(0,40);continue;}
+      if(d&&typeof d==='object'){if(v&&typeof v==='object'&&!Array.isArray(v)===!Array.isArray(d)){if(k==='stats'||k==='endBest')Object.assign(save[k],v);else save[k]=v;}continue;}
+    }
+    if(v===null||['number','boolean','string'].includes(typeof v)||typeof v==='object')save[k]=v;
+  }
+}
+try{cleanSave(safeParse(localStorage.getItem('skystriker_save')||'null'));}catch(e){}
 if(!PMAP[save.sel])save.sel='suzume';
 // 1回だけ：これまでに入手したゴッド・オリジンを回収（ボス強化に合わせてやり直し）
 if(!save.godFix1){
@@ -2981,9 +2998,25 @@ const SPX=[-.9,.9,-2.7,2.7];
 const PCOL=['#ffd36b','#6fd8ff','#ff8ad8','#8aff9a'];
 function loadPeer(){
   if(window.Peer)return Promise.resolve();
-  return new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>ok();s.onerror=()=>ng(new Error('load'));document.head.appendChild(s);});
+  return new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.integrity='sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR';s.crossOrigin='anonymous';s.referrerPolicy='no-referrer';s.onload=()=>ok();s.onerror=()=>ng(new Error('load'));document.head.appendChild(s);});
 }
 const r2=v=>Math.round(v*100)/100;
+// ---- 通信データの検査（相手から届くものは信用しない） ----
+const esc=t=>String(t).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+const nm=(v,lo,hi,def)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):def;};
+const str=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f<>]/g,'').slice(0,n):'';
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const arr=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
+const COLRE=/^(#[0-9a-fA-F]{3,8}|\d{1,3},\d{1,3},\d{1,3})$/;
+function safePlane(pl){
+  // 機体は自分のゲームにある機体データを元に作り直し、色だけ受け取る
+  const base=isObj(pl)&&PMAP[pl.id]?PMAP[pl.id]:PMAP.suzume;
+  const p=JSON.parse(JSON.stringify(base));
+  p.name=str(isObj(pl)?pl.name:'',24)||base.name;
+  if(isObj(pl)&&isObj(pl.pal)){for(const k of Object.keys(p.pal||{})){const c=pl.pal[k];if(typeof c==='string'&&COLRE.test(c))p.pal[k]=c;}}
+  return p;
+}
+function safePS(ps){ps=isObj(ps)?ps:{};return{hp:nm(ps.hp,1,30,5)|0,spd:nm(ps.spd,1,20,10),rate:nm(ps.rate,.025,1,.15),pow:nm(ps.pow,1,3,1)|0,bomb:nm(ps.bomb,0,20,3)|0,dmg:nm(ps.dmg,.1,5,1),inv:nm(ps.inv,.2,5,1.5),lv:nm(ps.lv,1,99,1)|0};}
 function myInfo(){const pl=plane(),ps=pstat(pl);return{pl:JSON.parse(JSON.stringify(pl)),ps:{hp:ps.hp,spd:ps.spd,rate:ps.rate,pow:ps.pow,bomb:ps.bomb,dmg:ps.dmg,inv:ps.inv,lv:ps.lv}};}
 function netSendAll(o){for(const c of NET.conns){try{if(c.open)c.send(o);}catch(e){}}}
 function netSend(o){try{if(NET.conn&&NET.conn.open)NET.conn.send(o);}catch(e){}}
@@ -3002,7 +3035,7 @@ function rosterList(){
 function lobbyPlayersHTML(){
   const L=rosterList();let h='<div class="mplist">';
   for(let s=0;s<4;s++){const r=L.find(x=>x.s===s);
-    h+=`<div class="mprow${r?'':' empty'}"><b style="color:${PCOL[s]}">P${s+1}</b><span>${r?r.name+'　Lv'+r.lv+(NET.role==='guest'&&s===NET.slot?'（あなた）':NET.role==='host'&&s===0?'（あなた・ホスト）':''):'あき'}</span></div>`;}
+    h+=`<div class="mprow${r?'':' empty'}"><b style="color:${PCOL[s]}">P${s+1}</b><span>${r?esc(r.name)+'　Lv'+(r.lv|0)+(NET.role==='guest'&&s===NET.slot?'（あなた）':NET.role==='host'&&s===0?'（あなた・ホスト）':''):'あき'}</span></div>`;}
   return h+'</div>';
 }
 function refreshLobby(){const e=$('mpPlayers');if(e)e.innerHTML=lobbyPlayersHTML();}
@@ -3055,13 +3088,15 @@ function confirmSolo(){if(soloWarn)return true;soloWarn=true;netMsg('まだ誰�
 function hostConn(c){
   c.on('open',()=>{});
   c.on('data',d=>{
-    if(!d||!d.t)return;
+    if(!isObj(d)||typeof d.t!=='string')return;
     let q=MP.find(x=>x.conn===c);
+    if(q){const now=performance.now();if(now-q.msgT>1000){q.msgT=now;q.msgN=0;}if(++q.msgN>120)return;}
     if(d.t==='hello'){
       if(q)return;
       if(MP.length>=3||state==='play'||state==='story'){try{c.send({t:'full',play:state==='play'});}catch(e){}setTimeout(()=>c.close(),500);return;}
       let slot=1;while(MP.some(x=>x.slot===slot))slot++;
-      q={conn:c,slot,pl:d.pl,ps:d.ps,x:0,y:0,tx:0,ty:0,bank:0,pitch:0,hp:d.ps.hp,maxhp:d.ps.hp,inv:0,dead:false,respT:0,bombs:d.ps.bomb,power:d.ps.pow,fireT:0};
+      const sp=safePS(d.ps),spl=safePlane(d.pl);
+      q={conn:c,slot,pl:spl,ps:sp,x:0,y:0,tx:0,ty:0,bank:0,pitch:0,hp:sp.hp,maxhp:sp.hp,inv:0,dead:false,respT:0,bombs:sp.bomb,power:sp.pow,fireT:0,msgT:0,msgN:0};
       MP.push(q);NET.conns.push(c);
       c.send({t:'welcome',slot});
       netSendAll({t:'roster',list:rosterList()});refreshLobby();sfx('item');
@@ -3069,7 +3104,7 @@ function hostConn(c){
       return;
     }
     if(!q)return;
-    if(d.t==='p'){q.tx=clamp(+d.x||0,-4.6,4.6);q.ty=clamp(+d.y||0,-3,GROUND-.7);}
+    if(d.t==='p'){q.tx=nm(d.x,-4.6,4.6,q.tx);q.ty=nm(d.y,-3,GROUND-.7,q.ty);}
     else if(d.t==='b')bombR(q);
     else if(d.t==='q'){q.dead=true;q.respT=0;checkAllDead();}
   });
@@ -3094,6 +3129,7 @@ function joinView(){
     try{await loadPeer();}catch(e){netMsg('通信の部品を読み込めませんでした');$('mpGo').disabled=false;return;}
     netClose();
     const peer=new Peer();NET.peer=peer;NET.role='guest';NET.code=code;
+    peer.on('connection',c=>{try{c.close();}catch(e){}});
     let done=false;
     const fail=t=>{if(done)return;done=true;netMsg(t);if($('mpGo'))$('mpGo').disabled=false;netClose();};
     const to=setTimeout(()=>fail('つながりませんでした。コードを確かめて、もう一度ためしてね'),15000);
@@ -3120,22 +3156,22 @@ function guestWait(){
 // ---------- ゲスト：受信 ----------
 let SNAP=null;
 function guestData(d){
-  if(!d||!d.t)return;
-  if(d.t==='welcome'){NET.slot=d.slot;guestWait();sfx('item');}
+  if(!isObj(d)||typeof d.t!=='string')return;
+  if(d.t==='welcome'){NET.slot=nm(d.slot,1,3,1)|0;guestWait();sfx('item');}
   else if(d.t==='full'){netMsg(d.play?'いまプレイ中の部屋です。終わってからもう一度ためしてね':'この部屋は満員です（4人まで）');netClose();if($('mpGo'))$('mpGo').disabled=false;}
-  else if(d.t==='roster'){NET.roster=d.list;refreshLobby();}
+  else if(d.t==='roster'){NET.roster=arr(d.list,4).filter(isObj).map(r=>({s:nm(r.s,0,3,0)|0,name:str(r.name,24),lv:nm(r.lv,1,99,1)|0}));refreshLobby();}
   else if(d.t==='bye'){/* close で処理 */}
-  else if(d.t==='start')guestStart(d);
+  else if(d.t==='start'){if(state==='play'&&mode==='guest')return;guestStart(d);}
   else if(d.t==='s'){if(mode==='guest'&&state==='play')applySnap(d);}
   else if(d.t==='end'){if(mode==='guest')guestEnd(d);}
 }
 function guestStart(d){
   initAudio();closeModal();
-  mode='guest';stageIdx=d.st;runStart=d.st;level=1;
+  mode='guest';stageIdx=nm(d.st,0,NST-1,0)|0;runStart=stageIdx;level=1;
   const pl=plane(),ps=pstat(pl);
   P={x:0,y:0,vx:0,vy:0,bank:0,pitch:0,hp:ps.hp,maxhp:ps.hp,inv:2,fireT:0,power:ps.pow,basePow:ps.pow,bombs:ps.bomb,dead:false,pl,ps,banked:false,shield:false,shieldT:0,regenT:0};
   P.x=SPX[NET.slot]||0;
-  OTH=d.roster.filter(r=>r.s!==NET.slot).map(r=>({s:r.s,pl:r.pl,x:0,y:0,bank:0,pitch:0,inv:0,dead:false}));
+  OTH=arr(d.roster,4).filter(isObj).map(r=>({s:nm(r.s,0,3,0)|0,pl:safePlane(r.pl)})).filter(r=>r.s!==NET.slot).map(r=>({s:r.s,pl:r.pl,x:0,y:0,bank:0,pitch:0,inv:0,dead:false}));
   score=0;kills=0;clears=0;T=0;shake=0;flash=0;parts=[];boss=null;clearT=0;stageT=0;radio=null;
   resetWorld();
   banner={text:'CO-OP STAGE '+(d.st+1),sub:STAGE().name,t:2.6};
@@ -3143,12 +3179,17 @@ function guestStart(d){
   save.stats.plays++;persist();
 }
 function applySnap(d){
-  score=d.sc;kills=d.k;stageT=d.T;clearT=d.ct?1:0;
-  enemies=d.E.map(a=>({x:a[0],y:a[1],z:a[2],kind:a[3],roll:a[4],hitT:a[5]?.06:0,t:a[6],vz:a[7],hp:a[8],mhp:a[9]}));
-  boss=d.B?Object.assign({},d.B):null;
-  eb=d.eb.map(a=>({x:a[0],y:a[1],z:a[2],vx:a[3],vy:a[4],vz:a[5]}));
-  pb=d.pb.map(a=>({x:a[0],y:a[1],z:a[2],vx:a[3],vy:a[4]}));
-  items=d.it.map(a=>({x:a[0],y:a[1],z:a[2],type:a[3],t:a[4]}));
+  const N=(v,lo,hi)=>nm(v,lo,hi,0),A=(v,n)=>arr(v,n).filter(Array.isArray);
+  score=N(d.sc,0,1e12)|0;kills=N(d.k,0,1e7)|0;stageT=N(d.T,0,1e5);clearT=d.ct?1:0;
+  enemies=A(d.E,200).map(a=>({x:N(a[0],-50,50),y:N(a[1],-50,50),z:N(a[2],-20,200),kind:N(a[3],0,9)|0,roll:N(a[4],-10,10),hitT:a[5]?.06:0,t:N(a[6],0,1e5),vz:N(a[7],-100,100),hp:N(a[8],0,1e6),mhp:Math.max(1,N(a[9],0,1e6))}));
+  if(isObj(d.B)){const B=d.B;boss={x:N(B.x,-50,50),y:N(B.y,-50,50),z:N(B.z,-20,200),t:N(B.t,0,1e5),hp:N(B.hp,0,1e7),mhp:Math.max(1,N(B.mhp,0,1e7)),hitT:N(B.hitT,0,5),phase:N(B.phase,1,3)|0,dying:N(B.dying,0,5),shape:str(B.shape,12)||'jet',guard:!!B.guard,combo:N(B.combo,0,1e4)|0};}else boss=null;
+  eb=A(d.eb,400).map(a=>({x:N(a[0],-50,50),y:N(a[1],-50,50),z:N(a[2],-20,200),vx:N(a[3],-100,100),vy:N(a[4],-100,100),vz:N(a[5],-200,200)}));
+  pb=A(d.pb,400).map(a=>({x:N(a[0],-50,50),y:N(a[1],-50,50),z:N(a[2],-20,200),vx:N(a[3],-100,100),vy:N(a[4],-100,100)}));
+  items=A(d.it,100).filter(a=>'PHBCR'.includes(a[3])&&typeof a[3]==='string'&&a[3].length===1).map(a=>({x:N(a[0],-50,50),y:N(a[1],-50,50),z:N(a[2],-20,200),type:a[3],t:N(a[4],0,1e5)}));
+  d.pl=arr(d.pl,4).filter(isObj).map(p=>({s:N(p.s,0,3)|0,x:N(p.x,-5,5),y:N(p.y,-4,3),b:N(p.b,-2,2),p:N(p.p,-2,2),i:N(p.i,0,10),d:p.d?1:0,hp:N(p.hp,0,30)|0,mh:Math.max(1,N(p.mh,1,30)|0),bo:N(p.bo,0,20)|0,pw:N(p.pw,1,3)|0,rt:N(p.rt,0,10)}));
+  d.ev=A(d.ev,60);
+  if(d.bn&&!isObj(d.bn))d.bn=null;if(d.bn)d.bn={text:str(d.bn.text,30),sub:str(d.bn.sub,40),t:N(d.bn.t,0,6),warn:!!d.bn.warn,small:!!d.bn.small};
+  if(d.rd&&!isObj(d.rd))d.rd=null;if(d.rd)d.rd={who:str(d.rd.who,20),text:str(d.rd.text,80),t:N(d.rd.t,0,8)};
   for(const p of d.pl){
     if(p.s===NET.slot){
       if(!P.dead&&p.d){explode(P.x,P.y,PZ+.3,50,true);sfx('big');shake=1;}
@@ -3158,10 +3199,11 @@ function applySnap(d){
     }else{let o=OTH.find(q=>q.s===p.s);if(!o)continue;o.px=o.x;o.py=o.y;o.tx=p.x;o.ty=p.y;o.bank=p.b;o.pitch=p.p;o.inv=p.i;o.dead=!!p.d;if(o.x===0&&o.y===0){o.x=p.x;o.y=p.y;}}
   }
   for(const o of OTH)if(!d.pl.some(p=>p.s===o.s))o.gone=true;
-  for(const e of d.ev||[]){
-    if(e[0]==='x'){explode(e[1],e[2],e[3],e[4],!!e[5]);sfx(e[5]?'big':'boom');}
-    else if(e[0]==='f'){flash=Math.max(flash,e[1]);shake=Math.max(shake,e[2]);if(e[3])sfx(e[3]);}
-    else if(e[0]==='s')sfx(e[1]);
+  const SFXOK=['bomb','item','boom','big','hit'];
+  for(const e of d.ev){
+    if(e[0]==='x'){explode(nm(e[1],-50,50,0),nm(e[2],-50,50,0),nm(e[3],-20,200,30),nm(e[4],1,60,10)|0,!!e[5]);sfx(e[5]?'big':'boom');}
+    else if(e[0]==='f'){flash=Math.max(flash,nm(e[1],0,1,0));shake=Math.max(shake,nm(e[2],0,1,0));if(SFXOK.includes(e[3]))sfx(e[3]);}
+    else if(e[0]==='s'&&SFXOK.includes(e[1]))sfx(e[1]);
   }
   if(d.bn)banner=d.bn;
   if(d.rd)radio=d.rd;
@@ -3197,6 +3239,8 @@ function guestUpdate(dt){
   updateParts(dt);
 }
 function guestEnd(d){
+  if(state!=='play')return;
+  d={clear:!!d.clear,earned:nm(d.earned,0,300000,0)|0,ruby:nm(d.ruby,0,20,0)|0,score:nm(d.score,0,1e12,0)|0,info:str(d.info,120)};
   state='over';
   score=d.score;
   P.banked=false;bankScore();
