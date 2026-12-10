@@ -914,6 +914,13 @@ if(!save.godFix1){
     if(save.sel==='god')save.sel='suzume';}
   save.godFix1=true;try{localStorage.setItem('skystriker_save',JSON.stringify(save))}catch(e){}
 }
+// 2回目の回収（必殺技専用ボスへの変更に合わせて）
+if(!save.godFix2){
+  if(save.owned&&save.owned.god){delete save.owned.god;save.godBeat=false;
+    for(const k of ['lv','evo','awaken','sbomb','equip'])if(save[k])delete save[k].god;
+    if(save.sel==='god')save.sel='suzume';}
+  save.godFix2=true;try{localStorage.setItem('skystriker_save',JSON.stringify(save))}catch(e){}
+}
 function persist(){try{localStorage.setItem('skystriker_save',JSON.stringify(save))}catch(e){}}
 // 装着パーツを反映した機体データ
 function effPlane(base,eqOv){
@@ -985,7 +992,7 @@ const screens=['home','stages','challenge','medals','guide','gacha','hangar','ov
 function show(name){
   for(const s of screens)$(s).classList.toggle('hide',s!==name);
   $('pauseBtn').classList.toggle('hide',name!==null||state!=='play');
-  $('ultBtn').classList.toggle('hide',name!==null||state!=='play'||!(P&&P.pl&&P.pl.awake));
+  $('ultBtn').classList.toggle('hide',name!==null||state!=='play'||!(P&&P.pl&&(P.pl.awake||mode==='god')));
   if(name==='home')refreshHome();
   if(name==='home'&&NET&&NET.role){mode='story';const md=$('modal');md.classList.remove('hide');if(NET.role==='host')hostLobby();else guestWait();}
   if(name==='hangar')buildHangar();
@@ -1415,10 +1422,10 @@ function endgameUpdate(dt,pl,ps){
   if(wn>0){if(P.wgx===undefined){P.wgx=P.x;P.wgy=P.y;}P.wgx+=(P.x-P.wgx)*Math.min(1,dt*5);P.wgy+=(P.y-P.wgy)*Math.min(1,dt*5);
     P.wingT=(P.wingT||0)-dt;if(P.wingT<=0){const lv=save.wingLv||1;P.wingT=.3/(1+.12*(lv-1));
       for(const k of (wn>=2?[-1,1]:[-1]))pb.push({x:P.wgx+k*1.5,y:P.wgy+.25,z:PZ+.6,vx:0,vy:0,hits:null,m:.35+.1*lv,wing:true});}}
-  if(pl.awake){const ub=$('ultBtn');if(ub.classList.contains('hide')&&!paused)ub.classList.remove('hide');ub.style.opacity=P.ultCD>0&&!(P.ultT>0)?.45:1;if(P.ultCD===undefined)P.ultCD=8;if(P.ultT>0){P.ultT-=dt;ultBeam(dt,ps);}else P.ultCD=Math.max(0,P.ultCD-dt);}
+  if(pl.awake||mode==='god'){const ub=$('ultBtn');if(ub.classList.contains('hide')&&!paused)ub.classList.remove('hide');ub.style.opacity=P.ultCD>0&&!(P.ultT>0)?.45:1;if(P.ultCD===undefined)P.ultCD=mode==='god'?3:8;if(P.ultT>0){P.ultT-=dt;ultBeam(dt,ps);}else P.ultCD=Math.max(0,P.ultCD-dt);}
   if(save.parts&&pl.parts&&pl.parts.paint==='p_diamond'&&Math.random()<dt*25)parts.push({x:P.x+rnd(-.7,.7),y:P.y+rnd(-.05,.12),z:PZ+.2,vx:0,vy:0,vz:-7,life:.35,max:.35,r:.06,c:'#e8fbff'});
 }
-function ultimate(){if(mode==='guest')return;if(!P||P.dead||state!=='play'||paused||!P.pl.awake||P.ultCD>0||P.ultT>0)return;P.ultT=3;P.ultCD=30;flash=.6;shake=.8;sfx('big');banner={text:'必殺技！',sub:P.pl.name,t:1.4};}
+function ultimate(){if(mode==='guest')return;if(!P||P.dead||state!=='play'||paused||!(P.pl.awake||mode==='god')||P.ultCD>0||P.ultT>0)return;P.ultT=3;P.ultCD=mode==='god'?12:30;flash=.6;shake=.8;sfx('big');banner={text:'必殺技！',sub:P.pl.name,t:1.4};}
 function ultBeam(dt,ps){
   const w=1.5;
   for(const e of enemies){if(e.dead||e.z>FAR-2)continue;
@@ -1427,7 +1434,7 @@ function ultBeam(dt,ps){
   for(const b of eb)if(Math.abs(b.x-P.x)<w&&Math.abs(b.y-P.y)<w*1.2)b.dead=true;
   const b=boss;
   if(b&&b.dying<=0&&b.z<45&&Math.abs(b.x-P.x)<2.4&&!(SEC()&&b.guard)){
-    b.hp-=(SEC()?14:ps.dmg*22)*dt;b.hitT=.05;
+    b.hp-=(mode==='god'?220:SEC()?14:ps.dmg*22)*dt;b.hitT=.05;
     if(b.hp<=0){b.dying=1.8;eb.length=0;addScore(10000+stageIdx*3000);kills++;save.stats.kills++;save.stats.bosses++;}}
 }
 function drawUlt(p){
@@ -1786,7 +1793,7 @@ function buildChallenge(){
   // god boss
   const rb=save.ruby||0,gop=godOpen(),rp=Math.min(100,rb/RUBY_NEED*100);
   add(`<h3 class="sech">${gop?'神の試練「創世神アルケー」':'？？？？？'}</h3>
-    <p>${gop?'空のさらに上、神域に住む創世の神。倒せば神の機体 <b class="rar rGOD">GOD</b>「ゴッド・オリジン」が手に入る。<br>※終焉龍ラグナよりはるかに強い。バリアのすき間はほんの一瞬、全方位の光弾と高速の狙い撃ちが飛んでくる。被弾は3ダメージ。':'ボスを倒すと落とす <b style="color:#ff4a7a">ルビー</b> を <b>300個</b> 集めると、神への挑戦権が与えられる…'}</p>
+    <p>${gop?'空のさらに上、神域に住む創世の神。倒せば神の機体 <b class="rar rGOD">GOD</b>「ゴッド・オリジン」が手に入る。<br>※ボムは使えず、ふつうの弾も効かない。バリアが消えた一瞬に<b>必殺技（Vキー）</b>を当てるしかない。この戦いでは、どの機体でも必殺技が使える（12秒ごと）。被弾は3ダメージ。':'ボスを倒すと落とす <b style="color:#ff4a7a">ルビー</b> を <b>300個</b> 集めると、神への挑戦権が与えられる…'}</p>
     <div class="rubybar"><b style="width:${rp}%"></b></div>
     <div class="rec">ルビー ${rb.toLocaleString()} / ${RUBY_NEED}${save.godBeat?'　撃破済み！':''}</div>
     ${gop?'<button class="btn secbtn" data-m="god">挑戦する</button>':'<div class="lk">ルビー300個で解放（ストーリー・ハード・ボスラッシュなどのボスが落とす）</div>'}`,'godc'+(gop?'':' lock'));
@@ -1920,7 +1927,7 @@ function beginStage(i){
   snowAt=hm&&STAGES[i].mtn==='snow'&&!save.parts.t_snowman?STAGES[i].dur*(.3+Math.random()*.4):-1;
   if(mode==='endless')banner={text:'WAVE '+wave,sub:STAGE().name,t:2.6};
   else if(mode==='coin'){banner={text:'COIN RUSH',sub:'60秒で敵を倒してコインを集めろ！',t:2.5};}
-  else if(SEC()){stageT=STAGE().dur;banner={text:mode==='god'?'GOD BOSS':'SECRET BOSS',sub:STAGE().name+' ― '+STAGE().boss,t:3,warn:true};}
+  else if(SEC()){stageT=STAGE().dur;banner={text:mode==='god'?'GOD BOSS':'SECRET BOSS',sub:mode==='god'?'ボム禁止！ 必殺技[V]でしか倒せない':STAGE().name+' ― '+STAGE().boss,t:3,warn:true};}
   else if(mode==='rush'){stageT=STAGE().dur;banner={text:'BOSS '+(rushPos+1)+' / 10',sub:STAGE().boss,t:2.2};}
   else banner={text:(mode==='hard'?'HARD ':mode==='coop'?'CO-OP ':'')+'STAGE '+(i+1),sub:STAGE().name,t:2.6};
 }
@@ -2052,7 +2059,7 @@ function spawnBoss(){
   if(mode==='endless')hp=(80+wave*22)*1;
   if(STAGE().final)hp*=1.6;
   if(mode==='secret')hp=3200;
-  if(mode==='god')hp=9000;
+  if(mode==='god')hp=2400;
   bossDmg0=dmgTaken;
   boss={x:0,y:-1,z:FAR+6,t:0,hp,mhp:hp,hitT:0,pat:0,patT:0,fireT:2,ang:0,dying:0,boomT:0,phase:1,shape:STAGE().bshape||'wing'};
   const line=mode==='god'?'よくぞ来た、小さき翼よ。神の裁きを受けるがいい。':mode==='secret'?'…よくぞここまで来た。だが、空はここで終わる。':STORY.boss[stageIdx];
@@ -2081,7 +2088,7 @@ function bossFire(b,dt){
 }
 function hitBoss(bl,b){
   if(bl.hitBoss)return false;
-  if(SEC()&&b.guard){bl.dead=true;parts.push({x:bl.x,y:bl.y,z:b.z-.8,vx:0,vy:0,vz:0,life:.1,max:.1,r:.18,c:'#8ff'});return true;}
+  if(mode==='god'||SEC()&&b.guard){bl.dead=true;parts.push({x:bl.x,y:bl.y,z:b.z-.8,vx:0,vy:0,vz:0,life:.1,max:.1,r:.18,c:'#8ff'});return true;}
   b.hp-=(mode==='god'?Math.min(P.ps.dmg,1.4):SEC()?Math.min(P.ps.dmg,1.6):P.ps.dmg)*(bl.m||1);if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
   parts.push({x:bl.x,y:bl.y,z:b.z-.6,vx:0,vy:0,vz:0,life:.12,max:.12,r:.22,c:'#fff'});
   if(hasAb(P.pl,'pierce'))bl.hitBoss=true;else bl.dead=true;
@@ -2184,6 +2191,7 @@ function explode(x,y,z,n,big){
 }
 function bomb(){
   if(mode==='guest'){if(P&&!P.dead&&P.bombs>0&&state==='play')netSend({t:'b'});return;}
+  if(mode==='god'){if(state==='play'&&P&&!P.dead&&!paused)banner={text:'ボムは使えない！',sub:'必殺技[V]で戦え',t:1.2,small:true};return;}
   if(!P||P.dead||P.bombs<=0||state!=='play'||paused)return;
   P.bombs--;bombUsed=true;flash=1;shake=.6;sfx('bomb');coopEv(['f',1,.6,'bomb']);
   const SBm=!!save.sbomb[P.pl.id];if(SBm){sbFx={t:1.6,id:P.pl.id,glow:P.pl.flame||P.pl.pal.glow,paper:!!P.pl.paper};P.inv=Math.max(P.inv,2.2);sfx('fan2');}
@@ -2920,12 +2928,12 @@ function drawHUD(){
   if(mode!=='guest'&&hasAb(P.pl,'regen')){txt('修復 '+Math.ceil(20-P.regenT)+'s',ax,abY,'#8aff9a');}
   ctx.font=`bold ${fs}px system-ui,sans-serif`;
   ctx.textAlign='right';txt('BOMB '+'●'.repeat(Math.min(P.bombs,9))+(P.bombs>9?'+'+(P.bombs-9):''),W-14,by,'#ffc43d');
-  if(P.pl.awake&&mode!=='guest'){ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt(P.ultT>0?'必殺技 発動中！':P.ultCD>0?'必殺技 '+Math.ceil(P.ultCD)+'s':'必殺技 READY [V]',W-14,by-fs*2.5,P.ultCD>0&&P.ultT<=0?'#aaa':'#ffe14a');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
+  if((P.pl.awake||mode==='god')&&mode!=='guest'){ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt(P.ultT>0?'必殺技 発動中！':P.ultCD>0?'必殺技 '+Math.ceil(P.ultCD)+'s':'必殺技 READY [V]',W-14,by-fs*2.5,P.ultCD>0&&P.ultT<=0?'#aaa':'#ffe14a');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
   ctx.font=`bold ${fs*.75}px system-ui,sans-serif`;txt(P.pl.name+'  Lv'+P.ps.lv,W-14,by-fs*1.1,'rgba(255,255,255,.8)');
   if(boss&&boss.z<FAR){
     const w=Math.min(W*.6,520),x=W/2-w/2,y=62;
     ctx.textAlign='center';ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt('BOSS  '+st.boss+(SEC()?'  PHASE '+boss.phase+'/3':''),W/2,y-fs*.95,'#ff8a8a');
-    if(SEC()&&!boss.dying)txt(boss.guard?'バリア中…よけて耐えろ！':'▶ バリアが消えた！今だ、撃て！',W/2,y+fs*1.9,boss.guard?'#8fefff':'#ffe14a');
+    if(SEC()&&!boss.dying)txt(boss.guard?'バリア中…よけて耐えろ！':mode==='god'?'▶ バリアが消えた！必殺技[V]を撃て！':'▶ バリアが消えた！今だ、撃て！',W/2,y+fs*1.9,boss.guard?'#8fefff':'#ffe14a');
     ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-2,y-2,w+4,12);
     const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#ff3a3a');g.addColorStop(1,'#ffb03a');
     ctx.fillStyle=g;ctx.fillRect(x,y,w*Math.max(0,boss.hp)/boss.mhp,8);
