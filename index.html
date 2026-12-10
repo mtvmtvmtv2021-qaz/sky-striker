@@ -1283,6 +1283,7 @@ function showRagnarok(){
 // ---------- codes ----------
 // コードは「大文字にして空白とハイフンを除いた文字列」のハッシュで照合
 const CODES={
+  '9ac47320683cb715':{t:'ticket',msg:'UR確定チケット 1枚'},
   'a3dc7d9e8f28ea4d':{t:'newur',msg:'新しいUR機体 1機'},
   'f93b100e275d491f':{t:'admin'},
   '44087a3ddb988e2e':{t:'coin',v:3000,msg:'コイン 3,000 枚'},
@@ -1312,6 +1313,10 @@ function openCode(){
     else if(c.t==='parts')c.v.forEach(id=>save.parts[id]=true);
     else if(c.t==='newur'){const ids=['susanoo','tsukuyomi','odin','poseidon','houou','anubis'],p=PMAP[ids[Math.random()*ids.length|0]];if(save.owned[p.id]&&plv(p.id)<Math.min(20,maxLv(p.id)))save.lv[p.id]=plv(p.id)+1;save.owned[p.id]=(save.owned[p.id]||0)+1;got=`UR「${p.name}」`;}
     else if(c.t==='ur'){const pool=PLANES.filter(p=>p.r==='UR'),p=pool[Math.random()*pool.length|0];if(save.owned[p.id]&&plv(p.id)<Math.min(20,maxLv(p.id)))save.lv[p.id]=plv(p.id)+1;save.owned[p.id]=(save.owned[p.id]||0)+1;got=`UR「${p.name}」`;}
+    else if(c.t==='ticket'){const pool=PLANES.filter(p=>p.r==='UR'&&!p.secret),p=pool[Math.random()*pool.length|0];
+      const had=(save.owned[p.id]||0)>0;save.owned[p.id]=(save.owned[p.id]||0)+1;let refund=0,lvup=false;
+      if(had){if(plv(p.id)<Math.min(20,maxLv(p.id))){save.lv[p.id]=plv(p.id)+1;lvup=true;}else{refund=DUP[p.r];save.coins+=refund;}}
+      persist();checkMedals();refreshCoins();showGachaAnim([{p,isNew:!had,refund,lvup}]);return;}
     persist();checkMedals();refreshCoins();sfx('fan1');msg('🎁 '+got+' を受け取りました！',true);inp.value='';
   };
   $('codeGo').onclick=go;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go();};
