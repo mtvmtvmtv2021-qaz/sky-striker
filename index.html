@@ -907,6 +907,13 @@ const SAVE_DEF={coins:1000,owned:{suzume:1},sel:'suzume',hi:0,unlocked:1,lastSta
 let save=JSON.parse(JSON.stringify(SAVE_DEF));
 try{const s=JSON.parse(localStorage.getItem('skystriker_save')||'null');if(s&&s.owned){for(const k in s){if(k==='stats'||k==='endBest')Object.assign(save[k],s[k]);else save[k]=s[k];}}}catch(e){}
 if(!PMAP[save.sel])save.sel='suzume';
+// 1回だけ：これまでに入手したゴッド・オリジンを回収（ボス強化に合わせてやり直し）
+if(!save.godFix1){
+  if(save.owned&&save.owned.god){delete save.owned.god;save.godBeat=false;
+    for(const k of ['lv','evo','awaken','sbomb','equip'])if(save[k])delete save[k].god;
+    if(save.sel==='god')save.sel='suzume';}
+  save.godFix1=true;try{localStorage.setItem('skystriker_save',JSON.stringify(save))}catch(e){}
+}
 function persist(){try{localStorage.setItem('skystriker_save',JSON.stringify(save))}catch(e){}}
 // 装着パーツを反映した機体データ
 function effPlane(base,eqOv){
@@ -1779,7 +1786,7 @@ function buildChallenge(){
   // god boss
   const rb=save.ruby||0,gop=godOpen(),rp=Math.min(100,rb/RUBY_NEED*100);
   add(`<h3 class="sech">${gop?'神の試練「創世神アルケー」':'？？？？？'}</h3>
-    <p>${gop?'空のさらに上、神域に住む創世の神。倒せば神の機体 <b class="rar rGOD">GOD</b>「ゴッド・オリジン」が手に入る。<br>※終焉龍ラグナよりはるかに強い。バリアのすき間はとても短く、全方位の光弾も飛んでくる。':'ボスを倒すと落とす <b style="color:#ff4a7a">ルビー</b> を <b>300個</b> 集めると、神への挑戦権が与えられる…'}</p>
+    <p>${gop?'空のさらに上、神域に住む創世の神。倒せば神の機体 <b class="rar rGOD">GOD</b>「ゴッド・オリジン」が手に入る。<br>※終焉龍ラグナよりはるかに強い。バリアのすき間はほんの一瞬、全方位の光弾と高速の狙い撃ちが飛んでくる。被弾は3ダメージ。':'ボスを倒すと落とす <b style="color:#ff4a7a">ルビー</b> を <b>300個</b> 集めると、神への挑戦権が与えられる…'}</p>
     <div class="rubybar"><b style="width:${rp}%"></b></div>
     <div class="rec">ルビー ${rb.toLocaleString()} / ${RUBY_NEED}${save.godBeat?'　撃破済み！':''}</div>
     ${gop?'<button class="btn secbtn" data-m="god">挑戦する</button>':'<div class="lk">ルビー300個で解放（ストーリー・ハード・ボスラッシュなどのボスが落とす）</div>'}`,'godc'+(gop?'':' lock'));
@@ -2045,7 +2052,7 @@ function spawnBoss(){
   if(mode==='endless')hp=(80+wave*22)*1;
   if(STAGE().final)hp*=1.6;
   if(mode==='secret')hp=3200;
-  if(mode==='god')hp=6000;
+  if(mode==='god')hp=9000;
   bossDmg0=dmgTaken;
   boss={x:0,y:-1,z:FAR+6,t:0,hp,mhp:hp,hitT:0,pat:0,patT:0,fireT:2,ang:0,dying:0,boomT:0,phase:1,shape:STAGE().bshape||'wing'};
   const line=mode==='god'?'よくぞ来た、小さき翼よ。神の裁きを受けるがいい。':mode==='secret'?'…よくぞここまで来た。だが、空はここで終わる。':STORY.boss[stageIdx];
@@ -2058,7 +2065,7 @@ function bossFire(b,dt){
   if(b.patT>(sec?(b.phase===3?1.1:1.5):rage?2.4:3.2)){b.patT=0;b.pat=sec?(Math.random()*pats.length|0):(b.pat+1)%pats.length;b.fireT=sec?.3:.6;}
   b.fireT-=dt;if(b.fireT>0)return;
   const Q=aimT();
-  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):SEC()?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?4+b.phase*1.5:0)+(gd?3:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.6:1)*(gd?.85:1);
+  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):SEC()?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?4+b.phase*1.5:0)+(gd?6:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.6:1)*(gd?.7:1);
   switch(p){
     case 'aim':for(let i=-1;i<=1;i++)shoot(sx+i*1.6,sy+.3,sz,Q.x+i*.5,Q.y,sp+4);b.fireT=.5*m;break;
     case 'fan':for(let i=-3;i<=3;i++)shoot(sx,sy+.2,sz,Q.x+i*1.3,Q.y+Math.abs(i)*.15,sp);b.fireT=1*m;break;
@@ -2075,7 +2082,7 @@ function bossFire(b,dt){
 function hitBoss(bl,b){
   if(bl.hitBoss)return false;
   if(SEC()&&b.guard){bl.dead=true;parts.push({x:bl.x,y:bl.y,z:b.z-.8,vx:0,vy:0,vz:0,life:.1,max:.1,r:.18,c:'#8ff'});return true;}
-  b.hp-=(SEC()?Math.min(P.ps.dmg,1.6):P.ps.dmg)*(bl.m||1);if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
+  b.hp-=(mode==='god'?Math.min(P.ps.dmg,1.4):SEC()?Math.min(P.ps.dmg,1.6):P.ps.dmg)*(bl.m||1);if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
   parts.push({x:bl.x,y:bl.y,z:b.z-.6,vx:0,vy:0,vz:0,life:.12,max:.12,r:.22,c:'#fff'});
   if(hasAb(P.pl,'pierce'))bl.hitBoss=true;else bl.dead=true;
   return true;
@@ -2096,7 +2103,7 @@ function updateBoss(dt){
   if(SEC()){
     if(b.guard===undefined){b.guard=true;b.gT=0;}
     b.gT+=dt;
-    const gd=mode==='god'?(b.phase===3?4.4:b.phase===2?4.8:5.2):b.phase===3?4:b.phase===2?4.5:5,op=mode==='god'?(b.phase===3?1.7:b.phase===2?2:2.3):b.phase===3?2.2:b.phase===2?2.6:3;
+    const gd=mode==='god'?(b.phase===3?4.4:b.phase===2?4.8:5.2):b.phase===3?4:b.phase===2?4.5:5,op=mode==='god'?(b.phase===3?1.3:b.phase===2?1.6:1.9):b.phase===3?2.2:b.phase===2?2.6:3;
     if(b.guard&&b.gT>gd){b.guard=false;b.gT=0;b.combo=0;b.scaleRolled=false;sfx('item');}
     else if(!b.guard&&b.gT>op){b.guard=true;b.gT=0;}
     const np=b.hp<b.mhp*.33?3:b.hp<b.mhp*.66?2:1;
@@ -2106,9 +2113,10 @@ function updateBoss(dt){
   }
   if(STAGE().final&&b.phase===1&&b.hp<b.mhp*.5){b.phase=2;flash=1;shake=.8;eb.length=0;radio={who:'ヴォイド',text:'まだだ…！ 真の虚無を見せてやろう！',t:3.5};sfx('bomb');}
   if(b.z<34&&(!P.dead||mode==='coop')){
-    if(SEC()){bossFire(b,dt*(b.phase===3?2.3:b.phase===2?1.85:1.45)*(b.guard?1:.55)*(mode==='god'?1.2:1));
+    if(SEC()){bossFire(b,dt*(b.phase===3?2.3:b.phase===2?1.85:1.45)*(b.guard?1:.55)*(mode==='god'?1.45:1));
       if(b.phase>=2){b.t2=(b.t2||0)+dt;if(b.t2>(b.phase===3?.55:1.1)){b.t2=0;const n=(b.phase===3?3:2)+(mode==='god'?1:0);{const Q=aimT();for(let i=-n;i<=n;i++)shoot(b.x,b.y,b.z-1.2,Q.x+i*.8,Q.y,b.phase===3?33:30);}}}
-      if(mode==='god'){b.t3=(b.t3||0)+dt;if(b.t3>(b.phase===3?1.3:b.phase===2?1.8:2.4)){b.t3=0;const n=b.phase===3?20:14;for(let i=0;i<n;i++){const a=i/n*6.283+b.t;shoot(b.x,b.y,b.z-1.2,b.x+Math.cos(a)*5,b.y+Math.sin(a)*3.2,24);}}}}
+      if(mode==='god'){b.t3=(b.t3||0)+dt;if(b.t3>(b.phase===3?.9:b.phase===2?1.3:1.8)){b.t3=0;const n=b.phase===3?26:18;for(let i=0;i<n;i++){const a=i/n*6.283+b.t;shoot(b.x,b.y,b.z-1.2,b.x+Math.cos(a)*5,b.y+Math.sin(a)*3.2,27);}}
+        if(b.phase>=2){b.t4=(b.t4||0)+dt;if(b.t4>(b.phase===3?.35:.6)){b.t4=0;const Q=aimT();shoot(b.x-2.2,b.y+.3,b.z-1.2,Q.x,Q.y,42);shoot(b.x+2.2,b.y+.3,b.z-1.2,Q.x,Q.y,42);}}}}
     else bossFire(b,dt*(b.phase===2?1.3:1));
   }
   for(const bl of pb){
@@ -2186,7 +2194,7 @@ function bomb(){
 function hurt(){
   if(P.inv>0||P.dead||clearT>0||save.adminGod)return;
   if(P.shield){P.shield=false;P.shieldT=SEC()?9999:15;P.inv=.8;sfx('hit');flash=.3;explode(P.x,P.y,PZ+.5,8,false);return;}
-  P.hp-=SEC()?2:1;dmgTaken++;if(boss)boss.combo=0;P.inv=P.ps.inv;shake=.5;sfx('hurt');explode(P.x,P.y,PZ+.5,12,false);
+  P.hp-=mode==='god'?3:SEC()?2:1;dmgTaken++;if(boss)boss.combo=0;P.inv=P.ps.inv;shake=.5;sfx('hurt');explode(P.x,P.y,PZ+.5,12,false);
   if(P.power>P.basePow)P.power--;
   if(P.hp<=0){P.dead=true;explode(P.x,P.y,PZ+.3,70,true);sfx('big');shake=1;persist();if(mode==='coop'){P.respT=5;checkAllDead();return;}gameOver(false);}
 }
