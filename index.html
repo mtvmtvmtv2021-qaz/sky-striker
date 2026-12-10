@@ -194,6 +194,13 @@ button{font:inherit;cursor:pointer;border:none}
 @keyframes rbw{to{background-position:300% 0}}
 .card.UUUR{border:3px solid #fff;box-shadow:0 0 50px rgba(255,120,255,.9),0 0 90px rgba(80,220,255,.6);background:linear-gradient(160deg,#3a0020,#08001f 60%);padding:10px;border-radius:16px;text-align:center}
 .card.UUUR .nm{font-size:22px;font-weight:900;margin:8px 0 4px}.card.UUUR .ex{font-size:13px;opacity:.85;margin-bottom:8px}
+.rGOD{background:linear-gradient(90deg,#fff6d8,#ffd84a,#ffffff,#ffb820,#fff6d8);background-size:300% 100%;animation:rbw 1.6s linear infinite;color:#5a3a00;font-weight:900;text-shadow:0 0 6px #fff}
+.card.GOD{border:3px solid #ffe680;box-shadow:0 0 60px rgba(255,220,120,.95),0 0 110px rgba(255,255,255,.6);background:linear-gradient(160deg,#4a3800,#120c00 60%);padding:10px;border-radius:16px;text-align:center}
+.card.GOD .nm{font-size:22px;font-weight:900;margin:8px 0 4px;color:#fff2b0}.card.GOD .ex{font-size:13px;opacity:.9;margin-bottom:8px}
+.god-title{font-size:clamp(26px,6vw,44px);font-weight:900;font-style:italic;margin-bottom:14px;background:linear-gradient(90deg,#fff,#ffd84a,#fff,#ffb820,#fff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,220,120,.8))}
+.chcard.godc{grid-column:1/-1;border-color:#ffe680;background:linear-gradient(160deg,rgba(80,60,0,.92),rgba(20,14,0,.95))}
+.chcard.godc .sech{color:#ffe680}
+.rubybar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0}.rubybar b{display:block;height:100%;background:linear-gradient(90deg,#ff2a5a,#ff8ab0)}
 .uuur-title{font-size:clamp(26px,6vw,44px);font-weight:900;font-style:italic;margin-bottom:14px;background:linear-gradient(90deg,#ff3a3a,#ffd84a,#4fff7a,#4fd8ff,#c47dff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ptags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.ptags span{font-size:10px;background:#1d3a2a;color:#9affb8;border:1px solid #3a7a50;padding:1px 6px;border-radius:5px}
 .hbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.hbtns .maxl{margin-top:8px}
@@ -276,7 +283,7 @@ body.gold-ui .btn{outline:2px solid #ffd040;outline-offset:-3px}
       <button class="btn green" id="bNet">オンライン協力（4人）</button>
     </div>
   </div>
-  <div class="ovline">ハイスコア <b id="hiV" style="color:#ffd36b">0</b>　累計スコア <b id="totV" style="color:#ff9ad8">0</b></div>
+  <div class="ovline">ハイスコア <b id="hiV" style="color:#ffd36b">0</b>　累計スコア <b id="totV" style="color:#ff9ad8">0</b>　ルビー <b id="rubyV" style="color:#ff4a7a">0</b></div>
   <button class="okbadge" id="bGuide">🎥 実況・配信・動画投稿OK！</button>
   <div class="help">
     <b>移動</b> 矢印キー / WASD（スマホはドラッグ）　<b>ショット</b> 自動連射<br>
@@ -514,12 +521,16 @@ const PLANES=[
  {id:'ragnarok',name:'ラグナロク・ゼロ',r:'UUUR',secret:true,desc:'終焉龍ラグナを討った者だけが乗れる、最強の戦闘機。全能力を持ち、弾の威力は他の機体の1.5倍。',hp:18,spd:14.5,rate:.038,pow:3,bomb:12,inv:3,dmgMul:1.5,span:.84,wing:'delta',canard:true,twin:true,eng2:true,rainbow:true,
   ab:['homing','pierce','regen','shield','heavy','magnet','lucky'],
   pal:PAL('#24103a','#07020f','#ff3af0','#f4ecff','#3afff0','255,120,255','#ff9af8','#ffd84a')},
+  // GOD（創世神アルケー撃破の報酬・ガチャには出ない）
+ {id:'god',name:'ゴッド・オリジン',r:'GOD',secret:true,desc:'創世神アルケーを討った者だけが乗れる、神の機体。全能力を持ち、弾の威力は他の機体の2倍。',hp:24,spd:15.5,rate:.03,pow:3,bomb:15,inv:3.5,dmgMul:2,span:.92,wing:'delta',canard:true,twin:true,eng2:true,rainbow:true,
+  ab:['homing','pierce','regen','shield','heavy','magnet','lucky','bombgen'],
+  pal:PAL('#fff6d8','#b8860b','#ffd84a','#ffffff','#fff2a8','255,230,140','#ffe680','#ffd84a')},
 ];
 const PMAP=Object.fromEntries(PLANES.map(p=>[p.id,p]));
-const RORD={N:0,R:1,SR:2,SSR:3,UR:4,UUUR:5};
-const RCOL={N:'#aab4c0',R:'#4fc3ff',SR:'#c47dff',SSR:'#ffd84a',UR:'#ff6ad8',UUUR:'#ffffff'};
-const RBG={N:['#3b4a5e','#1b2433'],R:['#1d5a9e','#0d2647'],SR:['#6a2fa8','#250f45'],SSR:['#c98a00','#4a1d00'],UR:['#ff4fa8','#3a0a5a'],UUUR:['#ff2a5a','#08001f']};
-const DUP={N:10,R:30,SR:80,SSR:250,UR:600,UUUR:5000};
+const RORD={N:0,R:1,SR:2,SSR:3,UR:4,UUUR:5,GOD:6};
+const RCOL={N:'#aab4c0',R:'#4fc3ff',SR:'#c47dff',SSR:'#ffd84a',UR:'#ff6ad8',UUUR:'#ffffff',GOD:'#ffe680'};
+const RBG={N:['#3b4a5e','#1b2433'],R:['#1d5a9e','#0d2647'],SR:['#6a2fa8','#250f45'],SSR:['#c98a00','#4a1d00'],UR:['#ff4fa8','#3a0a5a'],UUUR:['#ff2a5a','#08001f'],GOD:['#fff2b0','#3a2a00']};
+const DUP={N:10,R:30,SR:80,SSR:250,UR:600,UUUR:5000,GOD:10000};
 
 // ===== 機体パーツ =====
 // slot: wing(翼) / top(機体上部) / engine(エンジン) / paint(カラー)
@@ -714,6 +725,10 @@ const STAGES=[
 const SECRET_STAGE={name:'終焉の空',en:'END OF THE SKY',boss:'終焉龍ラグナ',sky:['#0a0000','#2a0008','#5a0018','#ff4a1a'],sun:null,stars:true,blackhole:true,mtn:'none',mcol:null,
   ground:['#0a0000','#1a0006','#000000'],stripe:null,neon:'rgba(255,70,70,.45)',grid:'rgba(255,60,90,.3)',haze:'255,60,60',props:[['crystal',.5],['asteroid',.5]],rate:.08,cloud:null,wx:'embers',lightning:true,
   ecol:['#ff3a3a','#200008'],bcol:['#2a0010','#ff4a3a'],pats:['burst','spiral','laser','cross','wall','rain','ring','fan','aim'],dur:1,bshape:'dragon',secret:true};
+// ===== 神域（ルビー300個で解放） =====
+const GOD_STAGE={name:'神域の空',en:'SANCTUARY',boss:'創世神アルケー',sky:['#1a1200','#5a4200','#c89a2a','#fff2c0'],sun:null,stars:true,blackhole:false,mtn:'none',mcol:null,
+  ground:['#3a2c08','#1a1200','#000000'],stripe:null,neon:'rgba(255,220,120,.5)',grid:'rgba(255,210,100,.35)',haze:'255,230,150',props:[['crystal',.7],['asteroid',.3]],rate:.08,cloud:null,wx:'sparkle',lightning:false,
+  ecol:['#ffd84a','#3a2a00'],bcol:['#fff6d8','#ffb820'],pats:['burst','spiral','laser','cross','wall','rain','ring','fan','aim'],dur:1,bshape:'god',secret:true};
 
 // ===== ストーリー =====
 // 登場人物: ソラ(主人公パイロット) / ミナト(司令官) / ハル(整備士) / クロウ(謎のエース) / 敵
@@ -888,7 +903,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 // ---------- save ----------
 const SAVE_DEF={coins:1000,owned:{suzume:1},sel:'suzume',hi:0,unlocked:1,lastStage:0,lv:{},stars:{},hstars:{},hunlocked:1,story:true,medals:{},
-  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},evo:{},awaken:{},sbomb:{},partLv:{},coreSlot:false,research:{},wings:0,wingLv:1,deco:{},feathers:{},bbox:0,nobomb:{},sealFrag:{},mini:false,starHits:0,cheatFound:false,totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,admin:false,adminGod:false};
+  stats:{kills:0,bosses:0,clears:0,gacha:0,upg:0,nodmg:0,plays:0,hardClears:0},endBest:{wave:0,score:0},rushBest:{},evo:{},awaken:{},sbomb:{},partLv:{},coreSlot:false,research:{},wings:0,wingLv:1,deco:{},feathers:{},bbox:0,nobomb:{},sealFrag:{},mini:false,starHits:0,cheatFound:false,totalScore:0,parts:{},equip:{},redeemed:{},secretBeat:false,ruby:0,godBeat:false,admin:false,adminGod:false};
 let save=JSON.parse(JSON.stringify(SAVE_DEF));
 try{const s=JSON.parse(localStorage.getItem('skystriker_save')||'null');if(s&&s.owned){for(const k in s){if(k==='stats'||k==='endBest')Object.assign(save[k],s[k]);else save[k]=s[k];}}}catch(e){}
 if(!PMAP[save.sel])save.sel='suzume';
@@ -918,11 +933,11 @@ const EVO_NAME=['','改','極'];
 const evo=id=>(save.evo&&save.evo[id])||0;
 const maxLv=id=>MAXLV+5*evo(id)+(evo(id)>=2?10:0);
 const awk=id=>!!(save.awaken&&save.awaken[id]);
-const AWK_COST={N:500000,R:550000,SR:650000,SSR:750000,UR:900000,UUUR:1000000};
-const SB_COST={N:100000,R:120000,SR:150000,SSR:200000,UR:250000,UUUR:300000};
-const PUP_BASE={N:3000,R:5000,SR:7000,SSR:10000,UR:14000,UUUR:20000};
+const AWK_COST={N:500000,R:550000,SR:650000,SSR:750000,UR:900000,UUUR:1000000,GOD:1200000};
+const SB_COST={N:100000,R:120000,SR:150000,SSR:200000,UR:250000,UUUR:300000,GOD:350000};
+const PUP_BASE={N:3000,R:5000,SR:7000,SSR:10000,UR:14000,UUUR:20000,GOD:25000};
 const RS=k=>(save.research&&save.research[k])||0;
-const EVO_COST={N:[1500,4000],R:[2500,6000],SR:[4000,10000],SSR:[7000,16000],UR:[12000,26000],UUUR:[20000,40000]};
+const EVO_COST={N:[1500,4000],R:[2500,6000],SR:[4000,10000],SSR:[7000,16000],UR:[12000,26000],UUUR:[20000,40000],GOD:[30000,60000]};
 const evoCost=(p)=>(EVO_COST[p.r]||EVO_COST.N)[evo(p.id)];
 const EVO_FX=[{hp:0,spd:0,rate:1,dmg:1,bomb:0},{hp:1,spd:.3,rate:.95,dmg:1.1,bomb:0},{hp:2,spd:.6,rate:.9,dmg:1.2,bomb:1}];
 const plv=id=>save.lv[id]||1;
@@ -976,7 +991,7 @@ function refreshCoins(){document.querySelectorAll('.coinv').forEach(e=>e.textCon
   $('g1').disabled=save.coins<100;$('g10').disabled=save.coins<900;}
 function refreshHome(){applyDeco();
   const p=plane();$('selName').textContent=p.name;$('selRar').textContent=p.r;$('selRar').className='rar r'+p.r;
-  drawThumb($('selThumb'),p);$('hiV').textContent=save.hi.toLocaleString();$('totV').textContent=(save.totalScore||0).toLocaleString();
+  drawThumb($('selThumb'),p);$('hiV').textContent=save.hi.toLocaleString();$('totV').textContent=(save.totalScore||0).toLocaleString();if($('rubyV'))$('rubyV').textContent=(save.ruby||0).toLocaleString();
 }
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,1600);}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{initAudio();sfx('click');if(state!=='home')toHome();else show(b.dataset.go);}));
@@ -1278,6 +1293,16 @@ function openShop(){
   };
   draw();
 }
+function showLegend(id){
+  if(id!=='god')return showRagnarok();
+  const p=PMAP.god,m=$('modal');m.classList.remove('hide');m.onclick=null;sfx('fan2');
+  m.innerHTML=`<div class="god-title">✦✦✦ GOD 獲得 ✦✦✦</div><div class="card GOD" style="width:min(360px,86vw)"><canvas id="rgv" width="520" height="300" style="width:100%"></canvas><span class="rar rGOD">GOD</span>
+    <div class="nm">${p.name}</div><div class="ex">${p.desc}</div><div class="abs" style="justify-content:center">${p.ab.map(a=>`<span class="abt">${ABNAME[a]}</span>`).join('')}</div></div>
+    <div class="row" style="margin-top:16px"><button class="btn pink" id="useR">この機体に乗る</button><button class="btn gray" id="closeM">閉じる</button></div>`;
+  animPreview($('rgv'),()=>effPlane(p));
+  $('useR').onclick=()=>{save.sel='god';persist();sfx('click');toast(p.name+' を選択しました');closeModal();};
+  $('closeM').onclick=()=>{sfx('click');closeModal();};
+}
 function showRagnarok(){
   const p=PMAP.ragnarok,m=$('modal');m.classList.remove('hide');m.onclick=null;sfx('fan2');
   m.innerHTML=`<div class="uuur-title">✦✦✦ UUUR 獲得 ✦✦✦</div><div class="card UUUR" style="width:min(360px,86vw)"><canvas id="rgv" width="520" height="300" style="width:100%"></canvas><span class="rar rUUUR">UUUR</span>
@@ -1344,6 +1369,8 @@ function openAdmin(){
       <button class="btn pink" data-a="score">累計スコア +1億</button>
       <button class="btn ${save.adminGod?'green':'gray'}" data-a="god">無敵モード：${save.adminGod?'ON':'OFF'}</button>
       <button class="btn gray" data-a="secret">隠しボスにすぐ挑戦</button>
+      <button class="btn pink" data-a="ruby">ルビー +100</button>
+      <button class="btn gray" data-a="godboss">神の試練にすぐ挑戦</button>
       <button class="btn gray" data-a="out">管理者モードを終了</button>
       <button class="btn danger" data-a="reset">${resetArm?'本当にリセットする？（もう一度押す）':'セーブデータをリセット'}</button>
     </div><div class="row" style="margin-top:14px"><button class="btn gray" id="closeM">閉じる</button></div>`;
@@ -1357,6 +1384,8 @@ function openAdmin(){
       else if(a==='score')save.totalScore=(save.totalScore||0)+1e8;
       else if(a==='god')save.adminGod=!save.adminGod;
       else if(a==='secret'){persist();closeModal();start(NST-1,'secret');return;}
+      else if(a==='ruby')save.ruby=(save.ruby||0)+100;
+      else if(a==='godboss'){persist();closeModal();start(NST-1,'god');return;}
       else if(a==='out'){save.admin=false;save.adminGod=false;persist();toast('管理者モードを終了しました');closeModal();return;}
       else if(a==='reset'){if(!resetArm){resetArm=true;draw();return;}
         try{localStorage.removeItem('skystriker_save');}catch(e){}save=JSON.parse(JSON.stringify(SAVE_DEF));persist();toast('セーブデータをリセットしました');closeModal();show('home');return;}
@@ -1390,8 +1419,8 @@ function ultBeam(dt,ps){
       if(e.hp<=0){e.dead=true;addScore(e.sc);kills++;save.stats.kills++;coinKill(e);explode(e.x,e.y,e.z,e.kind===2?60:22,e.kind===2);sfx('boom');}}}
   for(const b of eb)if(Math.abs(b.x-P.x)<w&&Math.abs(b.y-P.y)<w*1.2)b.dead=true;
   const b=boss;
-  if(b&&b.dying<=0&&b.z<45&&Math.abs(b.x-P.x)<2.4&&!(mode==='secret'&&b.guard)){
-    b.hp-=(mode==='secret'?14:ps.dmg*22)*dt;b.hitT=.05;
+  if(b&&b.dying<=0&&b.z<45&&Math.abs(b.x-P.x)<2.4&&!(SEC()&&b.guard)){
+    b.hp-=(SEC()?14:ps.dmg*22)*dt;b.hitT=.05;
     if(b.hp<=0){b.dying=1.8;eb.length=0;addScore(10000+stageIdx*3000);kills++;save.stats.kills++;save.stats.bosses++;}}
 }
 function drawUlt(p){
@@ -1554,7 +1583,7 @@ function updateSecrets(dt){
   const st=STAGE(),playing=!P.dead&&clearT<=0&&state==='play';
   if(playing&&featherAt>=0&&stageT>=featherAt&&!boss){featherAt=-1;const k=Math.random()<.5?-1:1;secr.push({type:'feather',x:k*rnd(2.8,4.2),y:rnd(-2.6,-.4),z:FAR-6,t:0,si:stageIdx});}
   if(playing&&snowAt>=0&&stageT>=snowAt&&!boss){snowAt=-1;const k=Math.random()<.5?-1:1;secr.push({type:'snow',x:k*rnd(2,3.8),y:GROUND-.55,z:FAR-4,t:0,hp:3});}
-  if(playing&&st.stars&&mode!=='secret'&&mode!=='rush'&&Math.random()<dt/45){const k=Math.random()<.5?-1:1;secr.push({type:'star',x:-k*7,y:rnd(-3.2,-1.6),z:rnd(22,34),vx:k*rnd(5,7),vy:rnd(.3,.8),t:0});}
+  if(playing&&st.stars&&!SEC()&&mode!=='rush'&&Math.random()<dt/45){const k=Math.random()<.5?-1:1;secr.push({type:'star',x:-k*7,y:rnd(-3.2,-1.6),z:rnd(22,34),vx:k*rnd(5,7),vy:rnd(.3,.8),t:0});}
   for(const q of secr){
     q.t+=dt;
     if(q.type==='star'){q.x+=q.vx*dt;q.y+=q.vy*dt;if(Math.abs(q.x)>8)q.dead=true;}
@@ -1573,7 +1602,7 @@ function updateSecrets(dt){
   secr=secr.filter(q=>!q.dead);
 }
 function hiddenOnClear(){
-  if(mode==='secret')return;
+  if(SEC())return;
   if(score%1000===777)gainHidden('p_lucky');
   const BP={9:'b_mother',19:'b_fortress',29:'b_horizon',39:'b_void'};
   if(BP[stageIdx]&&dmgTaken===bossDmg0)gainHidden(BP[stageIdx]);
@@ -1663,8 +1692,12 @@ function setPause(v){if(mode==='coop'||mode==='guest'){if(state!=='play')return;
 // ---------- stages / modes ----------
 let stageIdx=0,runStart=0,stageT=0,boss=null,clearT=0,warnT=0,clears=0,allClear=false,lightT=0,bolt=null;
 let mode='story',hardSel=false,curCh=0,wave=0,rushCh=0,rushPos=0,rushTime=0,dmgTaken=0,radio=null;
-const STAGE=()=>mode==='secret'?SECRET_STAGE:STAGES[stageIdx];
+const SEC=()=>mode==='secret'||mode==='god';
+const STAGE=()=>mode==='god'?GOD_STAGE:mode==='secret'?SECRET_STAGE:STAGES[stageIdx];
 const SECRET_NEED=50000000;
+const RUBY_NEED=300;
+function godOpen(){return (save.ruby||0)>=RUBY_NEED||save.godBeat;}
+function gainRuby(n){if(mode==='guest')return;const was=godOpen();save.ruby=(save.ruby||0)+n;if(mode==='coop')NET.rubyGot=(NET.rubyGot||0)+n;if(!was&&godOpen())medalQ.push(['チャレンジ画面で「創世神アルケー」に挑戦できます',0,'💎 ルビー300個 達成！']);persist();}
 function secretOpen(){return (save.totalScore||0)>=SECRET_NEED||save.secretBeat;}
 function bankScore(){
   if(!P||P.banked||score<=0)return;P.banked=true;
@@ -1679,6 +1712,7 @@ const NST=STAGES.length;
 function diffLevel(){
   if(mode==='coin')return 1+Math.max(0,save.unlocked-1)*.3;
   if(mode==='endless')return 1+wave*.55;
+  if(mode==='god')return 20;
   if(mode==='secret')return 16;
   const base=1+stageIdx*.3;
   return mode==='hard'?base*1.2+3:base;
@@ -1742,6 +1776,14 @@ function buildChallenge(){
     <div class="secbar"><b style="width:${pc}%"></b></div>
     <div class="rec">累計スコア ${tot.toLocaleString()} / ${SECRET_NEED.toLocaleString()}${save.secretBeat?'　撃破済み！':''}</div>
     ${open?'<button class="btn secbtn" data-m="secret">挑戦する</button>':'<div class="lk">累計スコア5000万で解放（どのモードのスコアも加算）</div>'}`,'secret'+(open?'':' lock'));
+  // god boss
+  const rb=save.ruby||0,gop=godOpen(),rp=Math.min(100,rb/RUBY_NEED*100);
+  add(`<h3 class="sech">${gop?'神の試練「創世神アルケー」':'？？？？？'}</h3>
+    <p>${gop?'空のさらに上、神域に住む創世の神。倒せば神の機体 <b class="rar rGOD">GOD</b>「ゴッド・オリジン」が手に入る。<br>※終焉龍ラグナよりはるかに強い。バリアのすき間はとても短く、全方位の光弾も飛んでくる。':'ボスを倒すと落とす <b style="color:#ff4a7a">ルビー</b> を <b>300個</b> 集めると、神への挑戦権が与えられる…'}</p>
+    <div class="rubybar"><b style="width:${rp}%"></b></div>
+    <div class="rec">ルビー ${rb.toLocaleString()} / ${RUBY_NEED}${save.godBeat?'　撃破済み！':''}</div>
+    ${gop?'<button class="btn secbtn" data-m="god">挑戦する</button>':'<div class="lk">ルビー300個で解放（ストーリー・ハード・ボスラッシュなどのボスが落とす）</div>'}`,'godc'+(gop?'':' lock'));
+  g.querySelectorAll('[data-m="god"]').forEach(b=>b.onclick=()=>start(NST-1,'god'));
   g.querySelectorAll('[data-m="secret"]').forEach(b=>b.onclick=()=>start(NST-1,'secret'));
   g.querySelectorAll('[data-m="endless"]').forEach(b=>b.onclick=()=>start(0,'endless'));
   g.querySelectorAll('[data-m="hard"]').forEach(b=>b.onclick=()=>{hardSel=true;curCh=0;show('stages');});
@@ -1855,6 +1897,7 @@ const cityH=[];for(let i=0;i<90;i++)cityH.push({h:rnd(.2,1),w:rnd(.6,1.4),win:Ma
 const stars=[];for(let i=0;i<160;i++)stars.push({x:Math.random()*3-1,y:Math.random(),r:Math.random()*1.4+.3,tw:Math.random()*6});
 
 function resetWorld(){
+  if(state==='play'&&mode!=='guest'){let n=0;for(const it of items)if(it.type==='R')n++;if(n)gainRuby(n);}
   enemies=[];pb=[];eb=[];items=[];secr=[];props=[];clouds=[];wx=[];boss=null;
   S=0;propT=0;
   const st=STAGE();
@@ -1870,7 +1913,7 @@ function beginStage(i){
   snowAt=hm&&STAGES[i].mtn==='snow'&&!save.parts.t_snowman?STAGES[i].dur*(.3+Math.random()*.4):-1;
   if(mode==='endless')banner={text:'WAVE '+wave,sub:STAGE().name,t:2.6};
   else if(mode==='coin'){banner={text:'COIN RUSH',sub:'60秒で敵を倒してコインを集めろ！',t:2.5};}
-  else if(mode==='secret'){stageT=STAGE().dur;banner={text:'SECRET BOSS',sub:'終焉の空 ― '+STAGE().boss,t:3,warn:true};}
+  else if(SEC()){stageT=STAGE().dur;banner={text:mode==='god'?'GOD BOSS':'SECRET BOSS',sub:STAGE().name+' ― '+STAGE().boss,t:3,warn:true};}
   else if(mode==='rush'){stageT=STAGE().dur;banner={text:'BOSS '+(rushPos+1)+' / 10',sub:STAGE().boss,t:2.2};}
   else banner={text:(mode==='hard'?'HARD ':mode==='coop'?'CO-OP ':'')+'STAGE '+(i+1),sub:STAGE().name,t:2.6};
 }
@@ -1915,8 +1958,9 @@ function gameOver(clear){
   if(mode==='coin'&&P)earned+=P.coinGot||0;
   earned=Math.floor(earned*(1+.1*RS('coin')));
   if(mode==='secret'&&clear)earned+=30000;
+  if(mode==='god'&&clear)earned+=100000;
   const coopInfo=`協力プレイ STAGE ${stageIdx+1}「${STAGE().name}」${clear?'クリア！':'全滅…'}　撃墜数 ${kills}`;
-  if(mode==='coop')netSendAll({t:'end',clear,earned,score,info:coopInfo});
+  if(mode==='coop')netSendAll({t:'end',clear,earned,score,info:coopInfo,ruby:NET.rubyGot||0});
   bankScore();
   if(P)P.paid=true;
   if(mode==='coin')save.coinBest=Math.max(save.coinBest||0,earned);
@@ -1928,10 +1972,11 @@ function gameOver(clear){
   setTimeout(()=>{
     if(state!=='over')return;
     const st=STAGE();
-    let title=clear?(mode==='secret'?'LEGEND DEFEATED':mode==='coin'?'TIME UP!':'ALL CLEAR!'):'GAME OVER',info;
+    let title=clear?(mode==='god'?'GOD DEFEATED':mode==='secret'?'LEGEND DEFEATED':mode==='coin'?'TIME UP!':'ALL CLEAR!'):'GAME OVER',info;
     if(mode==='coop'){info=coopInfo;if(clear)title='STAGE CLEAR!';}
     else if(mode==='endless')info=`到達 Wave ${wave}　／　撃墜数 ${kills}　／　最高 Wave ${save.endBest.wave}`;
     else if(mode==='coin')info=clear?`時間終了！ コインを ${earned.toLocaleString()} 枚かせいだ！`:`撃墜された… それでもコイン ${earned.toLocaleString()} 枚！`;
+    else if(mode==='god')info=clear?'創世神アルケーを撃破！ GOD「ゴッド・オリジン」を手に入れた！':'創世神アルケーに敗れた…　何度でも挑戦できます';
     else if(mode==='secret')info=clear?'終焉龍ラグナを撃破！ UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナに敗れた…　何度でも挑戦できます';
     else if(mode==='rush')info=clear?`第${rushCh+1}章ボスラッシュ制覇！　タイム ${fmtT(rushTime)}　／　ベスト ${fmtT(save.rushBest[rushCh])}`:`ボス ${rushPos+1} / 10「${st.boss}」で撃墜`;
     else info=clear?(mode==='hard'?'ハードモード全40ステージ制覇！':'全40ステージ制覇！ ハードモードが解放されました')+`　撃墜数 ${kills}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}「${st.name}」で撃墜　／　撃墜数 ${kills}　／　クリア ${clears}`;
@@ -1939,7 +1984,7 @@ function gameOver(clear){
     $('oScore').textContent=score.toLocaleString();
     $('oHi').classList.toggle('hide',!newHi);
     $('oInfo').textContent=info;
-    $('oCoin').textContent=earned.toLocaleString()+(mode==='hard'?'（ハード2倍）':mode==='secret'&&clear?'（撃破ボーナス込み）':'');
+    $('oCoin').textContent=earned.toLocaleString()+(mode==='hard'?'（ハード2倍）':SEC()&&clear?'（撃破ボーナス込み）':'');
     $('bRetry').classList.remove('hide');
     $('bRetry').textContent=mode==='story'||mode==='hard'?(clear?'もう一度':'このステージから再挑戦'):'もう一度';
     show('over');
@@ -2000,19 +2045,20 @@ function spawnBoss(){
   if(mode==='endless')hp=(80+wave*22)*1;
   if(STAGE().final)hp*=1.6;
   if(mode==='secret')hp=3200;
+  if(mode==='god')hp=6000;
   bossDmg0=dmgTaken;
   boss={x:0,y:-1,z:FAR+6,t:0,hp,mhp:hp,hitT:0,pat:0,patT:0,fireT:2,ang:0,dying:0,boomT:0,phase:1,shape:STAGE().bshape||'wing'};
-  const line=mode==='secret'?'…よくぞここまで来た。だが、空はここで終わる。':STORY.boss[stageIdx];
+  const line=mode==='god'?'よくぞ来た、小さき翼よ。神の裁きを受けるがいい。':mode==='secret'?'…よくぞここまで来た。だが、空はここで終わる。':STORY.boss[stageIdx];
   if(line&&mode!=='hard')radio={who:STAGE().boss,text:line,t:4};
 }
 function bossFire(b,dt){
   const st=STAGE(),pats=st.pats,rage=b.hp<b.mhp*.5;
   b.patT+=dt;
-  const sec=mode==='secret';
+  const sec=SEC(),gd=mode==='god';
   if(b.patT>(sec?(b.phase===3?1.1:1.5):rage?2.4:3.2)){b.patT=0;b.pat=sec?(Math.random()*pats.length|0):(b.pat+1)%pats.length;b.fireT=sec?.3:.6;}
   b.fireT-=dt;if(b.fireT>0)return;
   const Q=aimT();
-  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):mode==='secret'?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?4+b.phase*1.5:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.6:1);
+  const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):SEC()?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?4+b.phase*1.5:0)+(gd?3:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.6:1)*(gd?.85:1);
   switch(p){
     case 'aim':for(let i=-1;i<=1;i++)shoot(sx+i*1.6,sy+.3,sz,Q.x+i*.5,Q.y,sp+4);b.fireT=.5*m;break;
     case 'fan':for(let i=-3;i<=3;i++)shoot(sx,sy+.2,sz,Q.x+i*1.3,Q.y+Math.abs(i)*.15,sp);b.fireT=1*m;break;
@@ -2028,8 +2074,8 @@ function bossFire(b,dt){
 }
 function hitBoss(bl,b){
   if(bl.hitBoss)return false;
-  if(mode==='secret'&&b.guard){bl.dead=true;parts.push({x:bl.x,y:bl.y,z:b.z-.8,vx:0,vy:0,vz:0,life:.1,max:.1,r:.18,c:'#8ff'});return true;}
-  b.hp-=(mode==='secret'?Math.min(P.ps.dmg,1.6):P.ps.dmg)*(bl.m||1);if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
+  if(SEC()&&b.guard){bl.dead=true;parts.push({x:bl.x,y:bl.y,z:b.z-.8,vx:0,vy:0,vz:0,life:.1,max:.1,r:.18,c:'#8ff'});return true;}
+  b.hp-=(SEC()?Math.min(P.ps.dmg,1.6):P.ps.dmg)*(bl.m||1);if(mode==='secret')scaleCombo(b);b.hitT=.05;sfx('hit');
   parts.push({x:bl.x,y:bl.y,z:b.z-.6,vx:0,vy:0,vz:0,life:.12,max:.12,r:.22,c:'#fff'});
   if(hasAb(P.pl,'pierce'))bl.hitBoss=true;else bl.dead=true;
   return true;
@@ -2044,23 +2090,25 @@ function updateBoss(dt){
   }
   if(b.z>17)b.z-=14*dt;
   const sw=b.shape==='ship'?2.2:3;
-  if(mode==='secret'){b.x=Math.sin(b.t*.7)*3.3+Math.sin(b.t*1.9)*.6;b.y=-1+Math.sin(b.t*1.1)*1.1;}
+  if(mode==='god'){b.x=Math.sin(b.t*.9)*3.6+Math.sin(b.t*2.3)*.8;b.y=-1.1+Math.sin(b.t*1.4)*1.2;}
+  else if(mode==='secret'){b.x=Math.sin(b.t*.7)*3.3+Math.sin(b.t*1.9)*.6;b.y=-1+Math.sin(b.t*1.1)*1.1;}
   else{b.x=Math.sin(b.t*.5)*sw;b.y=-1+Math.sin(b.t*.8)*.9;}
-  if(mode==='secret'){
+  if(SEC()){
     if(b.guard===undefined){b.guard=true;b.gT=0;}
     b.gT+=dt;
-    const gd=b.phase===3?4:b.phase===2?4.5:5,op=b.phase===3?2.2:b.phase===2?2.6:3;
+    const gd=mode==='god'?(b.phase===3?4.4:b.phase===2?4.8:5.2):b.phase===3?4:b.phase===2?4.5:5,op=mode==='god'?(b.phase===3?1.7:b.phase===2?2:2.3):b.phase===3?2.2:b.phase===2?2.6:3;
     if(b.guard&&b.gT>gd){b.guard=false;b.gT=0;b.combo=0;b.scaleRolled=false;sfx('item');}
     else if(!b.guard&&b.gT>op){b.guard=true;b.gT=0;}
     const np=b.hp<b.mhp*.33?3:b.hp<b.mhp*.66?2:1;
     if(np>b.phase){b.phase=np;flash=1;shake=.9;eb.length=0;sfx('bomb');
-      radio={who:'終焉龍ラグナ',text:np===2?'ほう…少しはやるようだな。本気を出そう。':'グオオオ…！ すべてを焼き尽くしてくれる！！',t:3.5};
+      radio=mode==='god'?{who:'創世神アルケー',text:np===2?'神に刃向かうか…ならば光に焼かれよ。':'これが創世の力…！ すべてを無に還す！！',t:3.5}:{who:'終焉龍ラグナ',text:np===2?'ほう…少しはやるようだな。本気を出そう。':'グオオオ…！ すべてを焼き尽くしてくれる！！',t:3.5};
       banner={text:'PHASE '+np,sub:np===3?'最終形態':'',t:2,warn:true};}
   }
   if(STAGE().final&&b.phase===1&&b.hp<b.mhp*.5){b.phase=2;flash=1;shake=.8;eb.length=0;radio={who:'ヴォイド',text:'まだだ…！ 真の虚無を見せてやろう！',t:3.5};sfx('bomb');}
   if(b.z<34&&(!P.dead||mode==='coop')){
-    if(mode==='secret'){bossFire(b,dt*(b.phase===3?2.3:b.phase===2?1.85:1.45)*(b.guard?1:.55));
-      if(b.phase>=2){b.t2=(b.t2||0)+dt;if(b.t2>(b.phase===3?.55:1.1)){b.t2=0;const n=b.phase===3?3:2;{const Q=aimT();for(let i=-n;i<=n;i++)shoot(b.x,b.y,b.z-1.2,Q.x+i*.8,Q.y,b.phase===3?33:30);}}}}
+    if(SEC()){bossFire(b,dt*(b.phase===3?2.3:b.phase===2?1.85:1.45)*(b.guard?1:.55)*(mode==='god'?1.2:1));
+      if(b.phase>=2){b.t2=(b.t2||0)+dt;if(b.t2>(b.phase===3?.55:1.1)){b.t2=0;const n=(b.phase===3?3:2)+(mode==='god'?1:0);{const Q=aimT();for(let i=-n;i<=n;i++)shoot(b.x,b.y,b.z-1.2,Q.x+i*.8,Q.y,b.phase===3?33:30);}}}
+      if(mode==='god'){b.t3=(b.t3||0)+dt;if(b.t3>(b.phase===3?1.3:b.phase===2?1.8:2.4)){b.t3=0;const n=b.phase===3?20:14;for(let i=0;i<n;i++){const a=i/n*6.283+b.t;shoot(b.x,b.y,b.z-1.2,b.x+Math.cos(a)*5,b.y+Math.sin(a)*3.2,24);}}}}
     else bossFire(b,dt*(b.phase===2?1.3:1));
   }
   for(const bl of pb){
@@ -2083,18 +2131,25 @@ function stageClear(){
     save.stats.clears++;
     banner={text:stageIdx===NST-1?'ALL CLEAR!':'STAGE CLEAR!',sub:'★'.repeat(sn)+'☆'.repeat(3-sn)+'　BONUS +'+bonus.toLocaleString(),t:3.6};
   }else if(mode==='endless'){banner={text:'WAVE CLEAR!',sub:'BONUS +'+bonus.toLocaleString(),t:3};}
+  else if(mode==='god'){
+    const first=!save.owned.god;save.godBeat=true;save.owned.god=(save.owned.god||0)+1;
+    banner={text:'GOD DEFEATED',sub:first?'GOD「ゴッド・オリジン」を手に入れた！':'創世神アルケー 撃破！',t:3.6};clearT=4;
+  }
   else if(mode==='secret'){
     const first=!save.owned.ragnarok;save.secretBeat=true;save.owned.ragnarok=(save.owned.ragnarok||0)+1;
     banner={text:'LEGEND DEFEATED',sub:first?'UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナ 撃破！',t:3.6};clearT=4;
   }
   else if(mode==='coop'){banner={text:'STAGE CLEAR!',sub:'BONUS +'+bonus.toLocaleString(),t:3.6};}
   else banner={text:'BOSS DOWN!',sub:(rushPos+1)+' / 10',t:2};
-  if(mode!=='secret'&&mode!=='coop')partDrop();
+  {const nR=mode==='secret'?10:mode==='god'?0:mode==='hard'?2:mode==='coop'?2:mode==='story'?(Math.random()<.3?2:1):1;
+   for(let i=0;i<nR;i++)items.push({x:rnd(-1.5,1.5),y:rnd(-1.5,0),z:16+i*.8,t:rnd(0,3),type:'R'});}
+  if(!SEC()&&mode!=='coop')partDrop();
   hiddenOnClear();
   persist();checkMedals();
   sfx('fan2');
 }
 function afterClear(){
+  if(mode==='god'){allClear=true;P.dead=true;gameOver(true);setTimeout(()=>showLegend('god'),900);return;}
   if(mode==='coop'){allClear=true;P.dead=true;P.respT=0;gameOver(true);return;}
   if(mode==='secret'){allClear=true;P.dead=true;gameOver(true);setTimeout(showRagnarok,900);return;}
   if(mode==='endless'){wave++;flash=1;beginStage(Math.random()*Math.min(NST,save.unlocked)|0);return;}
@@ -2130,8 +2185,8 @@ function bomb(){
 }
 function hurt(){
   if(P.inv>0||P.dead||clearT>0||save.adminGod)return;
-  if(P.shield){P.shield=false;P.shieldT=mode==='secret'?9999:15;P.inv=.8;sfx('hit');flash=.3;explode(P.x,P.y,PZ+.5,8,false);return;}
-  P.hp-=mode==='secret'?2:1;dmgTaken++;if(boss)boss.combo=0;P.inv=P.ps.inv;shake=.5;sfx('hurt');explode(P.x,P.y,PZ+.5,12,false);
+  if(P.shield){P.shield=false;P.shieldT=SEC()?9999:15;P.inv=.8;sfx('hit');flash=.3;explode(P.x,P.y,PZ+.5,8,false);return;}
+  P.hp-=SEC()?2:1;dmgTaken++;if(boss)boss.combo=0;P.inv=P.ps.inv;shake=.5;sfx('hurt');explode(P.x,P.y,PZ+.5,12,false);
   if(P.power>P.basePow)P.power--;
   if(P.hp<=0){P.dead=true;explode(P.x,P.y,PZ+.3,70,true);sfx('big');shake=1;persist();if(mode==='coop'){P.respT=5;checkAllDead();return;}gameOver(false);}
 }
@@ -2265,7 +2320,7 @@ function update(dt){
           let drop=e.kind===2?1:e.kind===3?.15:.07;
           if(hasAb(pl,'lucky'))drop*=2;if(hasAb(pl,'magnet'))drop*=1.4;
           if(Math.random()<drop){const r=Math.random();items.push({x:e.x,y:e.y,z:e.z,t:0,type:P.power<3&&r<.5?'P':r<.8?'H':'B'});}
-          if(mode!=='secret'&&mode!=='rush'&&mode!=='coop'&&(save.bbox||0)<BBLOG.length&&Math.random()<.015)secr.push({type:'bbox',x:e.x,y:e.y,z:e.z,t:0});
+          if(!SEC()&&mode!=='rush'&&mode!=='coop'&&(save.bbox||0)<BBLOG.length&&Math.random()<.015)secr.push({type:'bbox',x:e.x,y:e.y,z:e.z,t:0});
           break;
         }
       }
@@ -2285,14 +2340,16 @@ function update(dt){
   eb=eb.filter(b=>!b.dead);
   const mag=hasAb(pl,'magnet')?3.5:.6;
   for(const it of items){
-    it.t+=dt;it.z-=16*dt;it.x+=(P.x-it.x)*mag*dt;it.y+=(P.y-it.y)*mag*dt;
+    const mg=it.type==='R'?6:mag;
+    it.t+=dt;it.z-=16*dt;it.x+=(P.x-it.x)*mg*dt;it.y+=(P.y-it.y)*mg*dt;
     if(Math.abs(it.z-PZ)<.9&&Math.hypot(it.x-P.x,it.y-P.y)<(mag>1?1.4:.9)&&!P.dead){
       it.dead=true;sfx('item');addScore(300);
-      if(it.type==='C')P.coinGot=(P.coinGot||0)+Math.round(50+level*15);
+      if(it.type==='R'){gainRuby(1);sfx('fan1');}
+      else if(it.type==='C')P.coinGot=(P.coinGot||0)+Math.round(50+level*15);
       else if(it.type==='P')P.power=Math.min(3,P.power+1);
       else if(it.type==='H')P.hp=Math.min(P.maxhp,P.hp+1);
       else P.bombs=Math.min(9,P.bombs+1);
-      if(!(banner&&banner.t>0&&!banner.small))banner={text:it.type==='C'?'COIN +'+Math.round(50+level*15):it.type==='P'?'POWER UP!':it.type==='H'?'REPAIR!':'BOMB +1',t:1.1,small:true};
+      if(!(banner&&banner.t>0&&!banner.small))banner={text:it.type==='R'?'RUBY +1（'+save.ruby+'個）':it.type==='C'?'COIN +'+Math.round(50+level*15):it.type==='P'?'POWER UP!':it.type==='H'?'REPAIR!':'BOMB +1',t:1.1,small:true};
     }
     if(it.z<.5)it.dead=true;
   }
@@ -2684,12 +2741,40 @@ function drawDragon(s,c1,c2,b){
     for(let i=0;i<=6;i++){const a=i/6*6.283+b.t*.6;const px=Math.cos(a)*1.25*s,py=Math.sin(a)*.85*s;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.fill();ctx.stroke();}
   else if(b.guard===false){ctx.strokeStyle=`rgba(255,230,80,${.6+.4*pulse})`;ctx.lineWidth=Math.max(2,.03*s);ctx.beginPath();ctx.arc(0,.05*s,.26*s*(1+.2*pulse),0,6.283);ctx.stroke();}
 }
+function drawGod(s,c1,c2,b){
+  const ph=b.phase||1,pulse=.5+.5*Math.sin(b.t*5),fl=Math.sin(b.t*2.2)*.08;
+  const hg=ctx.createRadialGradient(0,-.05*s,.05*s,0,-.05*s,1.1*s);hg.addColorStop(0,'rgba(255,250,220,.55)');hg.addColorStop(.5,'rgba(255,210,100,.18)');hg.addColorStop(1,'rgba(255,200,80,0)');
+  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,-.05*s,1.1*s,0,6.283);ctx.fill();
+  ctx.save();ctx.rotate(b.t*.3);ctx.strokeStyle=`rgba(255,230,150,${.35+.2*pulse})`;ctx.lineWidth=Math.max(1,.01*s);
+  for(let i=0;i<16;i++){const a=i/16*6.283;ctx.beginPath();ctx.moveTo(Math.cos(a)*.42*s,Math.sin(a)*.42*s);ctx.lineTo(Math.cos(a)*.95*s,Math.sin(a)*.95*s);ctx.stroke();}ctx.restore();
+  for(const k of [-1,1])for(let w=0;w<3;w++){
+    const yb=(-.18+w*.16)*s,len=(1.15-w*.18)*s,up=(-.32+w*.2-fl*(1+w*.3))*s;
+    const g=ctx.createLinearGradient(0,yb,k*len,up);g.addColorStop(0,c2);g.addColorStop(1,'#ffffff');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(k*.12*s,yb);
+    ctx.quadraticCurveTo(k*len*.5,up-.12*s,k*len,up);
+    for(let f=0;f<5;f++){const t=1-f/5;ctx.lineTo(k*len*t*.98,up+(.1+f*.035)*s+(yb-up)*(1-t)*.6);ctx.lineTo(k*len*(t-.1),up+(.05+f*.03)*s+(yb-up)*(1-t+.1)*.6);}
+    ctx.lineTo(k*.12*s,yb+.1*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(180,130,20,.55)';ctx.lineWidth=Math.max(1,.008*s);ctx.stroke();
+  }
+  ctx.fillStyle=c1;ctx.beginPath();ctx.moveTo(0,-.32*s);ctx.quadraticCurveTo(.2*s,-.1*s,.17*s,.34*s);ctx.lineTo(-.17*s,.34*s);ctx.quadraticCurveTo(-.2*s,-.1*s,0,-.32*s);ctx.fill();
+  ctx.strokeStyle=c2;ctx.lineWidth=Math.max(1.5,.016*s);ctx.beginPath();ctx.moveTo(0,-.2*s);ctx.lineTo(0,.33*s);ctx.moveTo(-.1*s,.1*s);ctx.lineTo(.1*s,.1*s);ctx.stroke();
+  ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.arc(0,-.38*s,.09*s,0,6.283);ctx.fill();
+  ctx.strokeStyle=`rgba(255,215,80,${.75+.25*pulse})`;ctx.lineWidth=Math.max(2,.025*s);ctx.beginPath();ctx.ellipse(0,-.52*s,.13*s,.035*s,0,0,6.283);ctx.stroke();
+  const ec=ph===3?'255,60,60':ph===2?'255,150,40':'120,220,255';
+  const eg=ctx.createRadialGradient(0,-.02*s,0,0,-.02*s,.14*s);eg.addColorStop(0,'#fff');eg.addColorStop(.35,`rgba(${ec},1)`);eg.addColorStop(1,`rgba(${ec},0)`);
+  ctx.fillStyle=eg;ctx.beginPath();ctx.arc(0,-.02*s,.14*s*(1+.2*pulse),0,6.283);ctx.fill();
+  for(let i=0;i<ph*3;i++){const a=i/(ph*3)*6.283+b.t*(1+ph*.3);ctx.fillStyle=`rgba(${ec},.9)`;ctx.beginPath();ctx.arc(Math.cos(a)*.62*s,Math.sin(a)*.3*s-.05*s,.035*s,0,6.283);ctx.fill();}
+  if(b.guard){ctx.strokeStyle=`rgba(255,240,170,${.5+.3*pulse})`;ctx.fillStyle='rgba(255,230,140,.13)';ctx.lineWidth=Math.max(2,.025*s);ctx.beginPath();
+    for(let i=0;i<=8;i++){const a=i/8*6.283+b.t*.5;const px=Math.cos(a)*1.3*s,py=Math.sin(a)*.9*s;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.fill();ctx.stroke();}
+  else if(b.guard===false){ctx.strokeStyle=`rgba(255,90,90,${.6+.4*pulse})`;ctx.lineWidth=Math.max(2,.03*s);ctx.beginPath();ctx.arc(0,-.02*s,.24*s*(1+.2*pulse),0,6.283);ctx.stroke();}
+}
 function drawBoss(b){
   const p=proj(b.x,b.y,b.z),s=p.s*3.2;
   const [c1,c2]=b.hitT>0?['#ffffff','#dddddd']:STAGE().bcol;
   ctx.globalAlpha=fogA(b.z);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.sin(b.t*.5)*.08+(b.dying>0?Math.sin(b.t*20)*.05:0));
   if(b.shape==='dragon'){drawDragon(s,c1,c2,b);}
+  else if(b.shape==='god'){drawGod(s,c1,c2,b);}
   else if(b.shape==='core'){drawCore(s,c1,c2,b);}
   else if(b.shape==='saucer'){
     ctx.fillStyle=c2;ctx.beginPath();ctx.ellipse(0,.06*s,.85*s,.14*s,0,0,6.283);ctx.fill();
@@ -2741,8 +2826,13 @@ function drawEB(b){
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,r*.45,0,6.283);ctx.fill();
   ctx.globalAlpha=1;
 }
-const ICOL={P:'#4fc3ff',H:'#6dee6d',B:'#ffc43d',C:'#e8a800'};
+const ICOL={P:'#4fc3ff',H:'#6dee6d',B:'#ffc43d',C:'#e8a800',R:'#ff2a5a'};
 function drawItem(it){
+  if(it.type==='R'){const p=proj(it.x,it.y+Math.sin(it.t*4)*.1,it.z),r=.32*p.s,w=Math.abs(Math.cos(it.t*3));
+    ctx.globalAlpha=fogA(it.z);ctx.fillStyle='rgba(255,60,110,.3)';ctx.beginPath();ctx.arc(p.x,p.y,r*1.6,0,6.283);ctx.fill();
+    const rw=r*Math.max(.25,w);ctx.fillStyle='#ff2a5a';ctx.beginPath();ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+rw,p.y-r*.3);ctx.lineTo(p.x,p.y+r);ctx.lineTo(p.x-rw,p.y-r*.3);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ff9ab8';ctx.beginPath();ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+rw*.5,p.y-r*.3);ctx.lineTo(p.x,p.y+r*.2);ctx.lineTo(p.x-rw*.5,p.y-r*.3);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=1;return;}
   const p=proj(it.x,it.y+Math.sin(it.t*4)*.1,it.z),r=.3*p.s,w=Math.abs(Math.cos(it.t*3));
   ctx.globalAlpha=fogA(it.z);
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(p.x,p.y,r*1.5,0,6.283);ctx.fill();
@@ -2804,11 +2894,11 @@ function drawHUD(){
   ctx.textAlign='left';
   txt('SCORE '+score.toLocaleString(),14,12);
   const st=STAGE();
-  const label=mode==='coop'||mode==='guest'?`CO-OP STAGE ${stageIdx+1}  ${st.name}`:mode==='coin'?`COIN RUSH  残り${Math.max(0,Math.ceil(60-stageT))}秒  コイン +${(P.coinGot||0).toLocaleString()}`:mode==='secret'?`★ SECRET  ${st.name}`:mode==='endless'?`WAVE ${wave}  ${st.name}`:mode==='rush'?`BOSS RUSH ${Math.min(10,rushPos+1)}/10  ${fmtT(rushTime)}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}  ${st.name}`;
-  txt(label,14,12+fs*1.3,mode==='hard'||mode==='secret'?'#ff8a8a':'#ffd36b');
+  const label=mode==='coop'||mode==='guest'?`CO-OP STAGE ${stageIdx+1}  ${st.name}`:mode==='coin'?`COIN RUSH  残り${Math.max(0,Math.ceil(60-stageT))}秒  コイン +${(P.coinGot||0).toLocaleString()}`:mode==='god'?`✦ GOD  ${st.name}`:mode==='secret'?`★ SECRET  ${st.name}`:mode==='endless'?`WAVE ${wave}  ${st.name}`:mode==='rush'?`BOSS RUSH ${Math.min(10,rushPos+1)}/10  ${fmtT(rushTime)}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}  ${st.name}`;
+  txt(label,14,12+fs*1.3,mode==='god'?'#fff2b0':mode==='hard'||mode==='secret'?'#ff8a8a':'#ffd36b');
   if(save.adminGod){ctx.font=`bold ${fs*.7}px system-ui,sans-serif`;txt('管理者：無敵モード',14,12+fs*2.6+14,'#7fffb0');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
   const bw=Math.min(200,W*.3),by0=12+fs*2.6+4,dur=mode==='endless'?30:st.dur;
-  if(mode!=='rush'&&mode!=='secret'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(14,by0,bw,6);
+  if(mode!=='rush'&&!SEC()){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(14,by0,bw,6);
     ctx.fillStyle=boss||clearT>0||stageT>=dur?'#ff5a5a':'#ffd36b';ctx.fillRect(14,by0,bw*Math.min(1,stageT/dur),6);}
   ctx.textAlign='right';txt('HI '+Math.max(save.hi,score).toLocaleString(),W-14,12);
   txt('PWR '+'▮'.repeat(P.power)+'▯'.repeat(3-P.power),W-14,12+fs*1.3,'#7fd2ff');
@@ -2826,8 +2916,8 @@ function drawHUD(){
   ctx.font=`bold ${fs*.75}px system-ui,sans-serif`;txt(P.pl.name+'  Lv'+P.ps.lv,W-14,by-fs*1.1,'rgba(255,255,255,.8)');
   if(boss&&boss.z<FAR){
     const w=Math.min(W*.6,520),x=W/2-w/2,y=62;
-    ctx.textAlign='center';ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt('BOSS  '+st.boss+(mode==='secret'?'  PHASE '+boss.phase+'/3':''),W/2,y-fs*.95,'#ff8a8a');
-    if(mode==='secret'&&!boss.dying)txt(boss.guard?'バリア中…よけて耐えろ！':'▶ バリアが消えた！今だ、撃て！',W/2,y+fs*1.9,boss.guard?'#8fefff':'#ffe14a');
+    ctx.textAlign='center';ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt('BOSS  '+st.boss+(SEC()?'  PHASE '+boss.phase+'/3':''),W/2,y-fs*.95,'#ff8a8a');
+    if(SEC()&&!boss.dying)txt(boss.guard?'バリア中…よけて耐えろ！':'▶ バリアが消えた！今だ、撃て！',W/2,y+fs*1.9,boss.guard?'#8fefff':'#ffe14a');
     ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(x-2,y-2,w+4,12);
     const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#ff3a3a');g.addColorStop(1,'#ffb03a');
     ctx.fillStyle=g;ctx.fillRect(x,y,w*Math.max(0,boss.hp)/boss.mhp,8);
@@ -3084,6 +3174,7 @@ function guestEnd(d){
   score=d.score;
   P.banked=false;bankScore();
   save.coins+=d.earned;
+  if(d.ruby){const was=godOpen();save.ruby=(save.ruby||0)+d.ruby;if(!was&&godOpen())medalQ.push(['チャレンジ画面で「創世神アルケー」に挑戦できます',0,'💎 ルビー300個 達成！']);}
   const newHi=score>save.hi;if(newHi)save.hi=score;
   persist();checkMedals();
   $('pauseBtn').classList.add('hide');
@@ -3093,7 +3184,7 @@ function guestEnd(d){
     $('oScore').textContent=score.toLocaleString();
     $('oHi').classList.toggle('hide',!newHi);
     $('oInfo').textContent=d.info+'　／　ホストが「もう一度」を押すと続けて遊べます';
-    $('oCoin').textContent=d.earned.toLocaleString();
+    $('oCoin').textContent=d.earned.toLocaleString()+(d.ruby?'　ルビー +'+d.ruby:'');
     $('bRetry').classList.add('hide');
     show('over');
   },d.clear?2200:1300);
@@ -3103,7 +3194,7 @@ function coopStartSend(i){
   soloWarn=false;
   for(const q of MP){q.hp=q.maxhp=q.ps.hp;q.inv=2;q.dead=false;q.respT=0;q.bombs=q.ps.bomb;q.power=q.ps.pow;q.fireT=0;q.x=q.tx=SPX[q.slot];q.y=q.ty=0;}
   P.x=SPX[0];
-  P.respT=0;NET.evq=[];NET.bnRef=null;NET.rdRef=null;NET.sendT=0;
+  P.respT=0;NET.rubyGot=0;NET.evq=[];NET.bnRef=null;NET.rdRef=null;NET.sendT=0;
   const me=myInfo();
   netSendAll({t:'start',st:i,roster:[{s:0,pl:me.pl}].concat(MP.map(q=>({s:q.slot,pl:q.pl})))});
 }
@@ -3164,7 +3255,7 @@ function coopHits(){
       if(it.dead)continue;
       if(Math.abs(it.z-PZ)<.9&&Math.hypot(it.x-q.x,it.y-q.y)<.9){
         it.dead=true;addScore(300);
-        if(it.type==='P')q.power=Math.min(3,q.power+1);else if(it.type==='H')q.hp=Math.min(q.maxhp,q.hp+1);else if(it.type==='B')q.bombs=Math.min(9,q.bombs+1);
+        if(it.type==='R')gainRuby(1);else if(it.type==='P')q.power=Math.min(3,q.power+1);else if(it.type==='H')q.hp=Math.min(q.maxhp,q.hp+1);else if(it.type==='B')q.bombs=Math.min(9,q.bombs+1);
         coopEv(['s','item']);
       }
     }
