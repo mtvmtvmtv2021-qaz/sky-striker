@@ -230,6 +230,12 @@ button{font:inherit;cursor:pointer;border:none}
 .bb{background:rgba(30,20,10,.9);border:1px solid #8a5a2a;border-radius:10px;padding:8px 12px}.bb b{color:#ffb060;font-size:13px}.bb p{margin:4px 0 0;font-size:13px;line-height:1.5}
 @media(max-width:620px){.secgrid{grid-template-columns:1fr}}
 .menu2 .btn:last-child:nth-child(odd){grid-column:1/-1}
+.roomcode{font-size:clamp(40px,11vw,64px);font-weight:900;letter-spacing:.14em;color:#ffd36b;text-align:center;margin:6px 0 10px;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.mplist{display:grid;gap:6px;max-width:420px;margin:0 auto}
+.mprow{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:10px;padding:8px 12px;text-align:left}
+.mprow.empty{opacity:.45}
+.mpsel{width:min(420px,100%);font-size:16px;padding:10px;border-radius:10px;border:2px solid #456;background:#0d1426;color:#fff}
+
 #home h1{user-select:none;-webkit-user-select:none}
 #modal>:first-child{margin-top:auto}#modal>:last-child{margin-bottom:auto}
 .evs{color:#ffd040;text-shadow:0 0 6px rgba(255,210,80,.8)}
@@ -267,6 +273,7 @@ body.gold-ui .btn{outline:2px solid #ffd040;outline-offset:-3px}
       <button class="btn gray" id="bCode">コード入力</button>
       <button class="btn gray" id="bSecret">ひみつ</button>
       <button class="btn pink" id="bLab">強化センター</button>
+      <button class="btn green" id="bNet">オンライン協力（4人）</button>
     </div>
   </div>
   <div class="ovline">ハイスコア <b id="hiV" style="color:#ffd36b">0</b>　累計スコア <b id="totV" style="color:#ff9ad8">0</b></div>
@@ -958,6 +965,7 @@ function show(name){
   $('pauseBtn').classList.toggle('hide',name!==null||state!=='play');
   $('ultBtn').classList.toggle('hide',name!==null||state!=='play'||!(P&&P.pl&&P.pl.awake));
   if(name==='home')refreshHome();
+  if(name==='home'&&NET&&NET.role){mode='story';const md=$('modal');md.classList.remove('hide');if(NET.role==='host')hostLobby();else guestWait();}
   if(name==='hangar')buildHangar();
   if(name==='stages')buildStages();
   if(name==='challenge')buildChallenge();
@@ -1374,7 +1382,7 @@ function endgameUpdate(dt,pl,ps){
   if(pl.awake){const ub=$('ultBtn');if(ub.classList.contains('hide')&&!paused)ub.classList.remove('hide');ub.style.opacity=P.ultCD>0&&!(P.ultT>0)?.45:1;if(P.ultCD===undefined)P.ultCD=8;if(P.ultT>0){P.ultT-=dt;ultBeam(dt,ps);}else P.ultCD=Math.max(0,P.ultCD-dt);}
   if(save.parts&&pl.parts&&pl.parts.paint==='p_diamond'&&Math.random()<dt*25)parts.push({x:P.x+rnd(-.7,.7),y:P.y+rnd(-.05,.12),z:PZ+.2,vx:0,vy:0,vz:-7,life:.35,max:.35,r:.06,c:'#e8fbff'});
 }
-function ultimate(){if(!P||P.dead||state!=='play'||paused||!P.pl.awake||P.ultCD>0||P.ultT>0)return;P.ultT=3;P.ultCD=30;flash=.6;shake=.8;sfx('big');banner={text:'必殺技！',sub:P.pl.name,t:1.4};}
+function ultimate(){if(mode==='guest')return;if(!P||P.dead||state!=='play'||paused||!P.pl.awake||P.ultCD>0||P.ultT>0)return;P.ultT=3;P.ultCD=30;flash=.6;shake=.8;sfx('big');banner={text:'必殺技！',sub:P.pl.name,t:1.4};}
 function ultBeam(dt,ps){
   const w=1.5;
   for(const e of enemies){if(e.dead||e.z>FAR-2)continue;
@@ -1635,7 +1643,7 @@ addEventListener('keydown',e=>{
   if(state==='play'){
     if(e.code==='KeyX'||e.code==='KeyB')bomb();
     if(e.code==='KeyV'||e.code==='KeyC')ultimate();
-    if(e.code==='KeyP'||e.code==='Escape')setPause(!paused);
+    if(e.code==='KeyP'||e.code==='Escape')setPause(mode==='coop'||mode==='guest'?!coopPause:!paused);
   }else if(e.code==='Enter'&&$('modal').classList.contains('hide')){
     if(state==='home'&&!$('home').classList.contains('hide'))$('bPlay').click();
     else if(state==='over'&&!$('over').classList.contains('hide'))$('bRetry').click();
@@ -1650,7 +1658,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{if(!drag||state!=='play'||paused)return;const k=PZ/F*2.4;P.x+=(e.clientX-drag.x)*k;P.y+=(e.clientY-drag.y)*k;drag={x:e.clientX,y:e.clientY};});
 const endDrag=()=>drag=null;cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
-function setPause(v){if(state!=='play'||P.dead)return;paused=v;show(v?'pause':null);}
+function setPause(v){if(mode==='coop'||mode==='guest'){if(state!=='play')return;coopPause=v;show(v?'pause':null);return;}if(state!=='play'||P.dead)return;paused=v;show(v?'pause':null);}
 
 // ---------- stages / modes ----------
 let stageIdx=0,runStart=0,stageT=0,boss=null,clearT=0,warnT=0,clears=0,allClear=false,lightT=0,bolt=null;
@@ -1675,7 +1683,7 @@ function diffLevel(){
   const base=1+stageIdx*.3;
   return mode==='hard'?base*1.2+3:base;
 }
-const hpMul=()=>mode==='hard'?1.5:1;
+const hpMul=()=>mode==='hard'?1.5:mode==='coop'?1+.4*MP.length:1;
 
 function starsOf(i,hard){return (hard?save.hstars:save.stars)[i]||0;}
 function totalStars(){let n=0;for(let i=0;i<NST;i++)n+=starsOf(i,false)+starsOf(i,true);return n;}
@@ -1864,7 +1872,7 @@ function beginStage(i){
   else if(mode==='coin'){banner={text:'COIN RUSH',sub:'60秒で敵を倒してコインを集めろ！',t:2.5};}
   else if(mode==='secret'){stageT=STAGE().dur;banner={text:'SECRET BOSS',sub:'終焉の空 ― '+STAGE().boss,t:3,warn:true};}
   else if(mode==='rush'){stageT=STAGE().dur;banner={text:'BOSS '+(rushPos+1)+' / 10',sub:STAGE().boss,t:2.2};}
-  else banner={text:(mode==='hard'?'HARD ':'')+'STAGE '+(i+1),sub:STAGE().name,t:2.6};
+  else banner={text:(mode==='hard'?'HARD ':mode==='coop'?'CO-OP ':'')+'STAGE '+(i+1),sub:STAGE().name,t:2.6};
 }
 function start(i,m){
   initAudio();sfx('click');
@@ -1880,6 +1888,7 @@ function start(i,m){
   if(mode==='endless'){wave=1;i=Math.random()*Math.min(NST,save.unlocked)|0;}
   if(mode==='rush'){rushCh=i/10|0;rushPos=0;rushTime=0;}
   beginStage(i);
+  if(mode==='coop')coopStartSend(i);
   show(null);
   if(mode==='story')runStory(preLines(i),()=>{state='play';});
   else{state='play';$('pauseBtn').classList.remove('hide');}
@@ -1897,7 +1906,7 @@ function payQuit(){
   if(earned<=0)return 0;
   save.coins+=earned;persist();return earned;
 }
-function toHome(){const qc=payQuit();bankScore();recordEndless();state='home';paused=false;P=null;mode='story';stageIdx=save.lastStage||0;resetWorld();parts=[];$('story').classList.add('hide');show('home');
+function toHome(){const qc=payQuit();coopPause=false;if(mode==='coop')netSendAll({t:'end',clear:false,earned:qc,score,info:'ホストがゲームをやめました'});if(mode==='guest')netSend({t:'q'});bankScore();recordEndless();state='home';paused=false;P=null;mode='story';stageIdx=save.lastStage||0;resetWorld();parts=[];$('story').classList.add('hide');show('home');
   if(qc>0){sfx('item');toast('途中でやめたので コイン +'+qc.toLocaleString()+' を獲得！');}}
 function gameOver(clear){
   state='over';
@@ -1906,6 +1915,8 @@ function gameOver(clear){
   if(mode==='coin'&&P)earned+=P.coinGot||0;
   earned=Math.floor(earned*(1+.1*RS('coin')));
   if(mode==='secret'&&clear)earned+=30000;
+  const coopInfo=`協力プレイ STAGE ${stageIdx+1}「${STAGE().name}」${clear?'クリア！':'全滅…'}　撃墜数 ${kills}`;
+  if(mode==='coop')netSendAll({t:'end',clear,earned,score,info:coopInfo});
   bankScore();
   if(P)P.paid=true;
   if(mode==='coin')save.coinBest=Math.max(save.coinBest||0,earned);
@@ -1918,7 +1929,8 @@ function gameOver(clear){
     if(state!=='over')return;
     const st=STAGE();
     let title=clear?(mode==='secret'?'LEGEND DEFEATED':mode==='coin'?'TIME UP!':'ALL CLEAR!'):'GAME OVER',info;
-    if(mode==='endless')info=`到達 Wave ${wave}　／　撃墜数 ${kills}　／　最高 Wave ${save.endBest.wave}`;
+    if(mode==='coop'){info=coopInfo;if(clear)title='STAGE CLEAR!';}
+    else if(mode==='endless')info=`到達 Wave ${wave}　／　撃墜数 ${kills}　／　最高 Wave ${save.endBest.wave}`;
     else if(mode==='coin')info=clear?`時間終了！ コインを ${earned.toLocaleString()} 枚かせいだ！`:`撃墜された… それでもコイン ${earned.toLocaleString()} 枚！`;
     else if(mode==='secret')info=clear?'終焉龍ラグナを撃破！ UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナに敗れた…　何度でも挑戦できます';
     else if(mode==='rush')info=clear?`第${rushCh+1}章ボスラッシュ制覇！　タイム ${fmtT(rushTime)}　／　ベスト ${fmtT(save.rushBest[rushCh])}`:`ボス ${rushPos+1} / 10「${st.boss}」で撃墜`;
@@ -1928,11 +1940,12 @@ function gameOver(clear){
     $('oHi').classList.toggle('hide',!newHi);
     $('oInfo').textContent=info;
     $('oCoin').textContent=earned.toLocaleString()+(mode==='hard'?'（ハード2倍）':mode==='secret'&&clear?'（撃破ボーナス込み）':'');
+    $('bRetry').classList.remove('hide');
     $('bRetry').textContent=mode==='story'||mode==='hard'?(clear?'もう一度':'このステージから再挑戦'):'もう一度';
     show('over');
   },clear?2200:1300);
 }
-$('bRetry').onclick=()=>start(mode==='story'||mode==='hard'?(allClear?runStart:stageIdx):runStart,mode);
+$('bRetry').onclick=()=>mode==='guest'?0:start(mode==='story'||mode==='hard'?(allClear?runStart:stageIdx):runStart,mode);
 
 function pickProp(list){let r=Math.random();for(const[t,w]of list){if((r-=w)<=0)return t;}return list[0][0];}
 function spawnProp(z){
@@ -1974,9 +1987,9 @@ function mkEnemy(kind,x,y,z){
 function shoot(sx,sy,sz,tx,ty,sp){const dx=tx-sx,dy=ty-sy,dz=PZ-sz,L=Math.hypot(dx,dy,dz);eb.push({x:sx,y:sy,z:sz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp});}
 const bspd=()=>Math.min(40,24+Math.min(level,14)*1.3);
 function fireEnemy(e){
-  const sp=bspd();
-  if(e.kind===3){for(let i=-2;i<=2;i++)shoot(e.x,e.y,e.z-.5,P.x+i*1.4,P.y,sp*.85);}
-  else{const n=e.kind===2?3:1;for(let i=0;i<n;i++)shoot(e.x,e.y,e.z-.5,P.x+(i-(n-1)/2)*1.1,P.y,sp);}
+  const sp=bspd(),Q=aimT();
+  if(e.kind===3){for(let i=-2;i<=2;i++)shoot(e.x,e.y,e.z-.5,Q.x+i*1.4,Q.y,sp*.85);}
+  else{const n=e.kind===2?3:1;for(let i=0;i<n;i++)shoot(e.x,e.y,e.z-.5,Q.x+(i-(n-1)/2)*1.1,Q.y,sp);}
   sfx('ebul');
 }
 function addScore(n){score+=Math.round(n*(P&&hasAb(P.pl,'lucky')?1.2:1)*(mode==='hard'?1.5:1));}
@@ -1998,14 +2011,15 @@ function bossFire(b,dt){
   const sec=mode==='secret';
   if(b.patT>(sec?(b.phase===3?1.1:1.5):rage?2.4:3.2)){b.patT=0;b.pat=sec?(Math.random()*pats.length|0):(b.pat+1)%pats.length;b.fireT=sec?.3:.6;}
   b.fireT-=dt;if(b.fireT>0)return;
+  const Q=aimT();
   const p=pats[b.pat],lv=mode==='endless'?Math.min(39,wave*1.3):mode==='secret'?39:stageIdx,sp=Math.min(34,19+lv*.45)+(mode==='hard'?3:0)+(sec?4+b.phase*1.5:0),sx=b.x,sy=b.y,sz=b.z-1.2,m=(rage?.8:1)*(mode==='hard'?.85:1)*(sec?.6:1);
   switch(p){
-    case 'aim':for(let i=-1;i<=1;i++)shoot(sx+i*1.6,sy+.3,sz,P.x+i*.5,P.y,sp+4);b.fireT=.5*m;break;
-    case 'fan':for(let i=-3;i<=3;i++)shoot(sx,sy+.2,sz,P.x+i*1.3,P.y+Math.abs(i)*.15,sp);b.fireT=1*m;break;
+    case 'aim':for(let i=-1;i<=1;i++)shoot(sx+i*1.6,sy+.3,sz,Q.x+i*.5,Q.y,sp+4);b.fireT=.5*m;break;
+    case 'fan':for(let i=-3;i<=3;i++)shoot(sx,sy+.2,sz,Q.x+i*1.3,Q.y+Math.abs(i)*.15,sp);b.fireT=1*m;break;
     case 'ring':{const n=rage?16:12;for(let i=0;i<n;i++){const a=i/n*6.283+b.t;shoot(sx,sy,sz,sx+Math.cos(a)*4,sy+Math.sin(a)*2.6,sp*.85);}b.fireT=1.2*m;break;}
     case 'spiral':for(let k=0;k<2;k++){const a=b.ang+k*Math.PI;shoot(sx,sy,sz,sx+Math.cos(a)*3.6,sy+Math.sin(a)*2.4,sp*.8);}b.ang+=.42;b.fireT=.1*m;break;
     case 'rain':for(let i=0;i<3;i++)shoot(sx+rnd(-2.5,2.5),sy+rnd(-.5,.5),sz,rnd(-4.6,4.6),rnd(-3,1.6),sp*.7);b.fireT=.28*m;break;
-    case 'laser':if(b.patT%1.4<.7){shoot(sx-1.9,sy+.4,sz,P.x,P.y,sp+12);shoot(sx+1.9,sy+.4,sz,P.x,P.y,sp+12);}b.fireT=.08;break;
+    case 'laser':if(b.patT%1.4<.7){shoot(sx-1.9,sy+.4,sz,Q.x,Q.y,sp+12);shoot(sx+1.9,sy+.4,sz,Q.x,Q.y,sp+12);}b.fireT=.08;break;
     case 'wall':{const gap=rnd(-3.5,3.5),yy=rnd(-2.6,1.2);for(let x=-4.8;x<=4.8;x+=.8){if(Math.abs(x-gap)<1.2)continue;shoot(sx,sy,sz,x,yy,sp*.75);}b.fireT=1.5*m;break;}
     case 'cross':for(let k=0;k<4;k++){const a=b.ang+k*Math.PI/2;for(let r=1;r<=3;r++)shoot(sx,sy,sz,sx+Math.cos(a)*r*1.5,sy+Math.sin(a)*r,sp*.8);}b.ang+=.25;b.fireT=.45*m;break;
     case 'burst':{const n=rage?28:22;for(let i=0;i<n;i++){const a=i/n*6.283;shoot(sx,sy,sz,sx+Math.cos(a)*5,sy+Math.sin(a)*3.4,sp*.7);}b.fireT=1.6*m;break;}
@@ -2044,9 +2058,9 @@ function updateBoss(dt){
       banner={text:'PHASE '+np,sub:np===3?'最終形態':'',t:2,warn:true};}
   }
   if(STAGE().final&&b.phase===1&&b.hp<b.mhp*.5){b.phase=2;flash=1;shake=.8;eb.length=0;radio={who:'ヴォイド',text:'まだだ…！ 真の虚無を見せてやろう！',t:3.5};sfx('bomb');}
-  if(b.z<34&&!P.dead){
+  if(b.z<34&&(!P.dead||mode==='coop')){
     if(mode==='secret'){bossFire(b,dt*(b.phase===3?2.3:b.phase===2?1.85:1.45)*(b.guard?1:.55));
-      if(b.phase>=2){b.t2=(b.t2||0)+dt;if(b.t2>(b.phase===3?.55:1.1)){b.t2=0;const n=b.phase===3?3:2;for(let i=-n;i<=n;i++)shoot(b.x,b.y,b.z-1.2,P.x+i*.8,P.y,b.phase===3?33:30);}}}
+      if(b.phase>=2){b.t2=(b.t2||0)+dt;if(b.t2>(b.phase===3?.55:1.1)){b.t2=0;const n=b.phase===3?3:2;{const Q=aimT();for(let i=-n;i<=n;i++)shoot(b.x,b.y,b.z-1.2,Q.x+i*.8,Q.y,b.phase===3?33:30);}}}}
     else bossFire(b,dt*(b.phase===2?1.3:1));
   }
   for(const bl of pb){
@@ -2073,13 +2087,15 @@ function stageClear(){
     const first=!save.owned.ragnarok;save.secretBeat=true;save.owned.ragnarok=(save.owned.ragnarok||0)+1;
     banner={text:'LEGEND DEFEATED',sub:first?'UUUR「ラグナロク・ゼロ」を手に入れた！':'終焉龍ラグナ 撃破！',t:3.6};clearT=4;
   }
+  else if(mode==='coop'){banner={text:'STAGE CLEAR!',sub:'BONUS +'+bonus.toLocaleString(),t:3.6};}
   else banner={text:'BOSS DOWN!',sub:(rushPos+1)+' / 10',t:2};
-  if(mode!=='secret')partDrop();
+  if(mode!=='secret'&&mode!=='coop')partDrop();
   hiddenOnClear();
   persist();checkMedals();
   sfx('fan2');
 }
 function afterClear(){
+  if(mode==='coop'){allClear=true;P.dead=true;P.respT=0;gameOver(true);return;}
   if(mode==='secret'){allClear=true;P.dead=true;gameOver(true);setTimeout(showRagnarok,900);return;}
   if(mode==='endless'){wave++;flash=1;beginStage(Math.random()*Math.min(NST,save.unlocked)|0);return;}
   if(mode==='rush'){
@@ -2098,13 +2114,15 @@ function afterClear(){
 }
 
 function explode(x,y,z,n,big){
+  coopEv(['x',r2(x),r2(y),r2(z),n,big?1:0]);
   for(let i=0;i<n;i++){const a=Math.random()*6.283,b=Math.random()*3.14,sp=rnd(1,big?7:4.5);
     parts.push({x,y,z,vx:Math.cos(a)*Math.sin(b)*sp,vy:Math.cos(b)*sp,vz:Math.sin(a)*Math.sin(b)*sp-SPD*.35,life:rnd(.5,1.1),max:1,r:rnd(.08,big?.35:.22),c:Math.random()<.5?'#ffd25a':Math.random()<.5?'#ff7a2e':'#fff6d0'});}
   for(let i=0;i<n/3;i++)parts.push({x:x+rnd(-.3,.3),y:y+rnd(-.3,.3),z:z+rnd(-.3,.3),vx:rnd(-1,1),vy:rnd(-1.5,0),vz:-SPD*.3,life:rnd(.8,1.6),max:1.6,r:rnd(.25,big?.8:.5),c:'smoke'});
 }
 function bomb(){
+  if(mode==='guest'){if(P&&!P.dead&&P.bombs>0&&state==='play')netSend({t:'b'});return;}
   if(!P||P.dead||P.bombs<=0||state!=='play'||paused)return;
-  P.bombs--;bombUsed=true;flash=1;shake=.6;sfx('bomb');
+  P.bombs--;bombUsed=true;flash=1;shake=.6;sfx('bomb');coopEv(['f',1,.6,'bomb']);
   const SBm=!!save.sbomb[P.pl.id];if(SBm){sbFx={t:1.6,id:P.pl.id,glow:P.pl.flame||P.pl.pal.glow,paper:!!P.pl.paper};P.inv=Math.max(P.inv,2.2);sfx('fan2');}
   for(const e of enemies){if(e.z<FAR-2){addScore(e.sc);kills++;save.stats.kills++;explode(e.x,e.y,e.z,e.kind===2?40:18,e.kind===2);e.dead=true;}}
   if(boss&&boss.dying<=0&&boss.z<40){boss.hp=Math.max(1,boss.hp-Math.ceil(boss.mhp*(SBm?.16:.08)));boss.hitT=.3;}
@@ -2115,7 +2133,7 @@ function hurt(){
   if(P.shield){P.shield=false;P.shieldT=mode==='secret'?9999:15;P.inv=.8;sfx('hit');flash=.3;explode(P.x,P.y,PZ+.5,8,false);return;}
   P.hp-=mode==='secret'?2:1;dmgTaken++;if(boss)boss.combo=0;P.inv=P.ps.inv;shake=.5;sfx('hurt');explode(P.x,P.y,PZ+.5,12,false);
   if(P.power>P.basePow)P.power--;
-  if(P.hp<=0){P.dead=true;explode(P.x,P.y,PZ+.3,70,true);sfx('big');shake=1;persist();gameOver(false);}
+  if(P.hp<=0){P.dead=true;explode(P.x,P.y,PZ+.3,70,true);sfx('big');shake=1;persist();if(mode==='coop'){P.respT=5;checkAllDead();return;}gameOver(false);}
 }
 
 // ---------- update ----------
@@ -2195,6 +2213,7 @@ function update(dt){
     }
     endgameUpdate(dt,pl,ps);
   }
+  if(mode==='coop')coopHostUpdate(dt);
   cam.x+=(P.x*.55-cam.x)*Math.min(1,dt*6);
   cam.y+=(P.y*.55-.8-cam.y)*Math.min(1,dt*6);
   if(banner)banner.t-=dt;
@@ -2205,10 +2224,10 @@ function update(dt){
   const dur=mode==='endless'?30:mode==='coin'?60:st.dur;
   if(clearT>0){
     clearT-=dt;
-    if(clearT<=0&&!P.dead)afterClear();
+    if(clearT<=0&&(!P.dead||mode==='coop'))afterClear();
   }else if(stageT<dur){
     spawnT-=dt;
-    if(spawnT<=0&&!P.dead){spawnEnemy();spawnT=Math.max(.3,1.35-Math.min(level,14)*.08)*rnd(.6,1.3)*(mode==='coin'?.55:1);}
+    if(spawnT<=0&&(!P.dead||mode==='coop')){spawnEnemy();spawnT=Math.max(.3,1.35-Math.min(level,14)*.08)*rnd(.6,1.3)*(mode==='coin'?.55:1);}
   }else if(mode==='coin'){if(!P.dead&&state==='play'){gameOver(true);return;}
   }else if(!boss&&warnT<=0){
     warnT=mode==='rush'?1.6:3;banner={text:'WARNING',sub:'BOSS「'+st.boss+'」接近中',t:warnT,warn:true};
@@ -2231,7 +2250,7 @@ function update(dt){
     else if(e.kind===3){e.x=e.bx+Math.sin(e.t*1.3)*2.5;e.y=e.by+Math.sin(e.t*2.6)*1;}
     else{e.x=e.bx+Math.sin(e.t*.7)*1.5;}
     e.roll+=(clamp((e.x-px)/dt*.12,-.7,.7)-e.roll)*Math.min(1,dt*5);
-    if(e.z>10&&e.z<55&&!P.dead&&clearT<=0){e.fireT-=dt;if(e.fireT<=0){fireEnemy(e);e.fireT=(e.kind===2?rnd(.8,1.4):e.kind===3?rnd(1.4,2.2):rnd(1.6,3.2))/(1+Math.min(level,14)*.09);}}
+    if(e.z>10&&e.z<55&&(!P.dead||mode==='coop')&&clearT<=0){e.fireT-=dt;if(e.fireT<=0){fireEnemy(e);e.fireT=(e.kind===2?rnd(.8,1.4):e.kind===3?rnd(1.4,2.2):rnd(1.6,3.2))/(1+Math.min(level,14)*.09);}}
     const rad=e.kind===2?1.1:e.kind===3?.5:.6;
     for(const b of pb){
       if(b.dead)continue;
@@ -2246,7 +2265,7 @@ function update(dt){
           let drop=e.kind===2?1:e.kind===3?.15:.07;
           if(hasAb(pl,'lucky'))drop*=2;if(hasAb(pl,'magnet'))drop*=1.4;
           if(Math.random()<drop){const r=Math.random();items.push({x:e.x,y:e.y,z:e.z,t:0,type:P.power<3&&r<.5?'P':r<.8?'H':'B'});}
-          if(mode!=='secret'&&mode!=='rush'&&(save.bbox||0)<BBLOG.length&&Math.random()<.015)secr.push({type:'bbox',x:e.x,y:e.y,z:e.z,t:0});
+          if(mode!=='secret'&&mode!=='rush'&&mode!=='coop'&&(save.bbox||0)<BBLOG.length&&Math.random()<.015)secr.push({type:'bbox',x:e.x,y:e.y,z:e.z,t:0});
           break;
         }
       }
@@ -2278,6 +2297,7 @@ function update(dt){
     if(it.z<.5)it.dead=true;
   }
   items=items.filter(i=>!i.dead);
+  if(mode==='coop'){coopHits();enemies=enemies.filter(e=>!e.dead);eb=eb.filter(b=>!b.dead);items=items.filter(i=>!i.dead);if(state==='play')coopSnap(dt);}
   updateSecrets(dt);
   updateParts(dt);
 }
@@ -2579,10 +2599,11 @@ function drawProp(t){
 
 function drawPlayer(){
   if(state==='home'){const p=proj(demo.x,demo.y,PZ);drawPlane(ctx,p.x,p.y,p.s*(save.mini?.55:1),demo.bank*.7,0,plane(),T);return;}
+  if(mode==='coop'||mode==='guest')drawOthers();
   if(!P||P.dead)return;
   if(P.inv>0&&Math.floor(T*16)%2)return;
   const p=proj(P.x,P.y,PZ);
-  drawWingmen();drawUlt(p);
+  if(mode!=='guest')drawWingmen();drawUlt(p);
   drawPlane(ctx,p.x,p.y,p.s*(save.mini?.55:1),P.bank*.7,P.pitch,P.pl,T);
   if(P.shield){ctx.strokeStyle=`rgba(140,220,255,${.45+.25*Math.sin(T*6)})`;ctx.lineWidth=Math.max(2,p.s*.025);ctx.beginPath();ctx.ellipse(p.x,p.y-p.s*.05,p.s*.75,p.s*.38,0,0,6.283);ctx.stroke();
     ctx.fillStyle='rgba(140,220,255,.08)';ctx.fill();}
@@ -2783,7 +2804,7 @@ function drawHUD(){
   ctx.textAlign='left';
   txt('SCORE '+score.toLocaleString(),14,12);
   const st=STAGE();
-  const label=mode==='coin'?`COIN RUSH  残り${Math.max(0,Math.ceil(60-stageT))}秒  コイン +${(P.coinGot||0).toLocaleString()}`:mode==='secret'?`★ SECRET  ${st.name}`:mode==='endless'?`WAVE ${wave}  ${st.name}`:mode==='rush'?`BOSS RUSH ${Math.min(10,rushPos+1)}/10  ${fmtT(rushTime)}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}  ${st.name}`;
+  const label=mode==='coop'||mode==='guest'?`CO-OP STAGE ${stageIdx+1}  ${st.name}`:mode==='coin'?`COIN RUSH  残り${Math.max(0,Math.ceil(60-stageT))}秒  コイン +${(P.coinGot||0).toLocaleString()}`:mode==='secret'?`★ SECRET  ${st.name}`:mode==='endless'?`WAVE ${wave}  ${st.name}`:mode==='rush'?`BOSS RUSH ${Math.min(10,rushPos+1)}/10  ${fmtT(rushTime)}`:`${mode==='hard'?'HARD ':''}STAGE ${stageIdx+1}  ${st.name}`;
   txt(label,14,12+fs*1.3,mode==='hard'||mode==='secret'?'#ff8a8a':'#ffd36b');
   if(save.adminGod){ctx.font=`bold ${fs*.7}px system-ui,sans-serif`;txt('管理者：無敵モード',14,12+fs*2.6+14,'#7fffb0');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
   const bw=Math.min(200,W*.3),by0=12+fs*2.6+4,dur=mode==='endless'?30:st.dur;
@@ -2797,11 +2818,11 @@ function drawHUD(){
   const cw=Math.min(fs*1.1,(W*.45-fs*1.6)/P.maxhp);
   for(let i=0;i<P.maxhp;i++){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(14+fs*1.6+i*cw,by+2,cw*.82,fs*.8);ctx.fillStyle=i<P.hp?(P.hp<=2?'#ff5a3a':'#6dee6d'):'#333';ctx.fillRect(14+fs*1.6+i*cw+2,by+4,cw*.82-4,fs*.8-4);}
   let ax=14;const abY=by-fs*1.15;ctx.font=`bold ${fs*.7}px system-ui,sans-serif`;
-  if(hasAb(P.pl,'shield')){txt(P.shield?'バリア ON':P.shieldT>999?'バリア 使用済み':'バリア '+Math.ceil(P.shieldT)+'s',ax,abY,P.shield?'#8ae0ff':'#7a8a9a');ax+=fs*5.2;}
-  if(hasAb(P.pl,'regen')){txt('修復 '+Math.ceil(20-P.regenT)+'s',ax,abY,'#8aff9a');}
+  if(mode!=='guest'&&hasAb(P.pl,'shield')){txt(P.shield?'バリア ON':P.shieldT>999?'バリア 使用済み':'バリア '+Math.ceil(P.shieldT)+'s',ax,abY,P.shield?'#8ae0ff':'#7a8a9a');ax+=fs*5.2;}
+  if(mode!=='guest'&&hasAb(P.pl,'regen')){txt('修復 '+Math.ceil(20-P.regenT)+'s',ax,abY,'#8aff9a');}
   ctx.font=`bold ${fs}px system-ui,sans-serif`;
   ctx.textAlign='right';txt('BOMB '+'●'.repeat(Math.min(P.bombs,9))+(P.bombs>9?'+'+(P.bombs-9):''),W-14,by,'#ffc43d');
-  if(P.pl.awake){ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt(P.ultT>0?'必殺技 発動中！':P.ultCD>0?'必殺技 '+Math.ceil(P.ultCD)+'s':'必殺技 READY [V]',W-14,by-fs*2.5,P.ultCD>0&&P.ultT<=0?'#aaa':'#ffe14a');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
+  if(P.pl.awake&&mode!=='guest'){ctx.font=`bold ${fs*.8}px system-ui,sans-serif`;txt(P.ultT>0?'必殺技 発動中！':P.ultCD>0?'必殺技 '+Math.ceil(P.ultCD)+'s':'必殺技 READY [V]',W-14,by-fs*2.5,P.ultCD>0&&P.ultT<=0?'#aaa':'#ffe14a');ctx.font=`bold ${fs}px system-ui,sans-serif`;}
   ctx.font=`bold ${fs*.75}px system-ui,sans-serif`;txt(P.pl.name+'  Lv'+P.ps.lv,W-14,by-fs*1.1,'rgba(255,255,255,.8)');
   if(boss&&boss.z<FAR){
     const w=Math.min(W*.6,520),x=W/2-w/2,y=62;
@@ -2811,6 +2832,7 @@ function drawHUD(){
     const g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#ff3a3a');g.addColorStop(1,'#ffb03a');
     ctx.fillStyle=g;ctx.fillRect(x,y,w*Math.max(0,boss.hp)/boss.mhp,8);
   }
+  if(mode==='coop'||mode==='guest')drawCoopHUD(fs);
   if(radio){
     const a=clamp(radio.t*2,0,1),ch=CHARS[radio.who]||CHARS['敵ボス'],w=Math.min(W-28,520),x=W/2-w/2,y=H-fs*5.4;
     ctx.globalAlpha=a;ctx.fillStyle='rgba(8,10,24,.78)';ctx.fillRect(x,y,w,fs*2.5);
@@ -2832,13 +2854,383 @@ function drawHUD(){
   }
 }
 
+// ================= オンライン協力プレイ（最大4人・PeerJS） =================
+var NET={role:null,peer:null,conns:[],conn:null,code:'',slot:0,roster:[],sendT:0,posT:0,evq:[],bnRef:null,rdRef:null,lastSnap:0,shotT:0};
+var MP=[];          // ホスト側：ほかのプレイヤー
+var OTH=[];         // ゲスト側：ほかのプレイヤー（表示用）
+let coopPause=false;
+const NET_PRE='skystrk2026-';
+const SPX=[-.9,.9,-2.7,2.7];
+const PCOL=['#ffd36b','#6fd8ff','#ff8ad8','#8aff9a'];
+function loadPeer(){
+  if(window.Peer)return Promise.resolve();
+  return new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=()=>ok();s.onerror=()=>ng(new Error('load'));document.head.appendChild(s);});
+}
+const r2=v=>Math.round(v*100)/100;
+function myInfo(){const pl=plane(),ps=pstat(pl);return{pl:JSON.parse(JSON.stringify(pl)),ps:{hp:ps.hp,spd:ps.spd,rate:ps.rate,pow:ps.pow,bomb:ps.bomb,dmg:ps.dmg,inv:ps.inv,lv:ps.lv}};}
+function netSendAll(o){for(const c of NET.conns){try{if(c.open)c.send(o);}catch(e){}}}
+function netSend(o){try{if(NET.conn&&NET.conn.open)NET.conn.send(o);}catch(e){}}
+function netClose(){
+  if(!NET.role)return;
+  try{if(NET.role==='host')netSendAll({t:'bye'});}catch(e){}
+  try{NET.conns.forEach(c=>c.close());}catch(e){}
+  try{NET.conn&&NET.conn.close();}catch(e){}
+  try{NET.peer&&NET.peer.destroy();}catch(e){}
+  NET.role=null;NET.peer=null;NET.conns=[];NET.conn=null;NET.roster=[];MP=[];OTH=[];
+}
+function rosterList(){
+  if(NET.role==='host'){const me=myInfo();return [{s:0,name:me.pl.name,lv:me.ps.lv}].concat(MP.map(q=>({s:q.slot,name:q.pl.name,lv:q.ps.lv})));}
+  return NET.roster;
+}
+function lobbyPlayersHTML(){
+  const L=rosterList();let h='<div class="mplist">';
+  for(let s=0;s<4;s++){const r=L.find(x=>x.s===s);
+    h+=`<div class="mprow${r?'':' empty'}"><b style="color:${PCOL[s]}">P${s+1}</b><span>${r?r.name+'　Lv'+r.lv+(NET.role==='guest'&&s===NET.slot?'（あなた）':NET.role==='host'&&s===0?'（あなた・ホスト）':''):'あき'}</span></div>`;}
+  return h+'</div>';
+}
+function refreshLobby(){const e=$('mpPlayers');if(e)e.innerHTML=lobbyPlayersHTML();}
+function openNet(){
+  const m=$('modal');m.classList.remove('hide');m.onclick=null;
+  m.innerHTML=`<h2 style="margin:0 0 6px">オンライン協力プレイ</h2><div class="note" style="margin:0 0 14px">友だちと最大4人で、同じステージをいっしょに飛べます。<br>部屋を作った人が「部屋コード」を友だちに教えてね。</div>
+    <div class="menu" style="max-width:320px;margin:0 auto"><button class="btn big" id="mpHost">部屋を作る</button><button class="btn blue" id="mpJoin">部屋に入る</button><button class="btn gray" id="closeM">閉じる</button></div>`;
+  $('mpHost').onclick=()=>{sfx('click');hostRoom();};
+  $('mpJoin').onclick=()=>{sfx('click');joinView();};
+  $('closeM').onclick=()=>{sfx('click');closeModal();};
+}
+function netMsg(t,ok){const e=$('mpMsg');if(e){e.textContent=t;e.className='codemsg '+(ok?'ok':'ng');}}
+async function hostRoom(){
+  netClose();
+  const m=$('modal');
+  m.innerHTML=`<h2 style="margin:0 0 6px">部屋を作る</h2><div class="note">準備中…</div><div id="mpMsg" class="codemsg"></div><div class="row" style="margin-top:12px"><button class="btn gray" id="mpBack">もどる</button></div>`;
+  $('mpBack').onclick=()=>{netClose();openNet();};
+  try{await loadPeer();}catch(e){netMsg('通信の部品を読み込めませんでした。ネットにつながっているか確認してね');return;}
+  const tryOpen=(n)=>{
+    const code=String(100000+Math.random()*900000|0);
+    const peer=new Peer(NET_PRE+code);NET.peer=peer;NET.role='host';NET.code=code;MP=[];
+    peer.on('open',()=>hostLobby());
+    peer.on('error',err=>{
+      if(err.type==='unavailable-id'&&n<4){try{peer.destroy();}catch(e){}tryOpen(n+1);return;}
+      if(err.type==='peer-unavailable')return;
+      netMsg('通信エラー：'+(err.type||'')+'（少し待ってからもう一度ためしてね）');
+    });
+    peer.on('connection',c=>hostConn(c));
+  };
+  tryOpen(0);
+}
+function hostLobby(){
+  const m=$('modal');if(m.classList.contains('hide'))return;
+  let opts='';for(let i=0;i<Math.min(NST,save.unlocked);i++)opts+=`<option value="${i}"${i===(save.lastStage||0)?' selected':''}>STAGE ${i+1}　${STAGES[i].name}</option>`;
+  m.innerHTML=`<h2 style="margin:0 0 4px">部屋を作りました</h2><div class="note" style="margin:0">この部屋コードを友だちに教えてね</div>
+    <div class="roomcode">${NET.code}</div>
+    <div id="mpPlayers">${lobbyPlayersHTML()}</div>
+    <div class="note" style="margin:10px 0 4px">ステージをえらぶ（ホストがクリアしたステージから）</div>
+    <select id="mpStage" class="mpsel">${opts}</select>
+    <div id="mpMsg" class="codemsg"></div>
+    <div class="row" style="margin-top:12px"><button class="btn big" id="mpGo">出 撃</button><button class="btn gray" id="mpBack">部屋をとじる</button></div>`;
+  $('mpGo').onclick=()=>{
+    if(!MP.length&&!confirmSolo()){return;}
+    const i=+$('mpStage').value;closeModal();start(i,'coop');
+  };
+  $('mpBack').onclick=()=>{sfx('click');netClose();openNet();};
+}
+let soloWarn=false;
+function confirmSolo(){if(soloWarn)return true;soloWarn=true;netMsg('まだ誰も入っていません。もう一度押すと1人で出撃します');return false;}
+function hostConn(c){
+  c.on('open',()=>{});
+  c.on('data',d=>{
+    if(!d||!d.t)return;
+    let q=MP.find(x=>x.conn===c);
+    if(d.t==='hello'){
+      if(q)return;
+      if(MP.length>=3||state==='play'||state==='story'){try{c.send({t:'full',play:state==='play'});}catch(e){}setTimeout(()=>c.close(),500);return;}
+      let slot=1;while(MP.some(x=>x.slot===slot))slot++;
+      q={conn:c,slot,pl:d.pl,ps:d.ps,x:0,y:0,tx:0,ty:0,bank:0,pitch:0,hp:d.ps.hp,maxhp:d.ps.hp,inv:0,dead:false,respT:0,bombs:d.ps.bomb,power:d.ps.pow,fireT:0};
+      MP.push(q);NET.conns.push(c);
+      c.send({t:'welcome',slot});
+      netSendAll({t:'roster',list:rosterList()});refreshLobby();sfx('item');
+      toast('P'+(slot+1)+' が参加しました！');
+      return;
+    }
+    if(!q)return;
+    if(d.t==='p'){q.tx=clamp(+d.x||0,-4.6,4.6);q.ty=clamp(+d.y||0,-3,GROUND-.7);}
+    else if(d.t==='b')bombR(q);
+    else if(d.t==='q'){q.dead=true;q.respT=0;checkAllDead();}
+  });
+  c.on('close',()=>{
+    const q=MP.find(x=>x.conn===c);
+    MP=MP.filter(x=>x.conn!==c);NET.conns=NET.conns.filter(x=>x!==c);
+    if(q){toast('P'+(q.slot+1)+' が退出しました');netSendAll({t:'roster',list:rosterList()});refreshLobby();}
+  });
+}
+function joinView(){
+  netClose();
+  const m=$('modal');
+  m.innerHTML=`<h2 style="margin:0 0 6px">部屋に入る</h2><div class="note" style="margin:0 0 12px">友だちから教えてもらった6けたの部屋コードを入れてね</div>
+    <input id="mpCode" class="codein" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off">
+    <div id="mpMsg" class="codemsg"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="mpGo">参加する</button><button class="btn gray" id="mpBack">もどる</button></div>`;
+  const inp=$('mpCode');setTimeout(()=>inp.focus(),50);
+  const go=async()=>{
+    const code=inp.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\D/g,'');
+    if(code.length!==6){netMsg('6けたの数字を入れてね');return;}
+    netMsg('つないでいます…',true);$('mpGo').disabled=true;
+    try{await loadPeer();}catch(e){netMsg('通信の部品を読み込めませんでした');$('mpGo').disabled=false;return;}
+    netClose();
+    const peer=new Peer();NET.peer=peer;NET.role='guest';NET.code=code;
+    let done=false;
+    const fail=t=>{if(done)return;done=true;netMsg(t);if($('mpGo'))$('mpGo').disabled=false;netClose();};
+    const to=setTimeout(()=>fail('つながりませんでした。コードを確かめて、もう一度ためしてね'),15000);
+    peer.on('error',err=>{clearTimeout(to);fail(err.type==='peer-unavailable'?'その部屋は見つかりませんでした。コードを確かめてね':'通信エラー：'+(err.type||''));});
+    peer.on('open',()=>{
+      const c=peer.connect(NET_PRE+code,{serialization:'json',reliable:true});NET.conn=c;
+      c.on('open',()=>{clearTimeout(to);done=true;c.send(Object.assign({t:'hello'},myInfo()));});
+      c.on('data',guestData);
+      c.on('close',()=>{const was=NET.role==='guest';netClose();if(!was)return;
+        if(state==='play'||mode==='guest'&&state==='over'){toast('ホストとの通信が切れました');if(state==='play'){state='home';P=null;mode='story';stageIdx=save.lastStage||0;resetWorld();parts=[];show('home');}}
+        else if(!$('modal').classList.contains('hide')&&$('mpPlayers')){netMsg('ホストが部屋をとじました');}});
+    });
+  };
+  $('mpGo').onclick=go;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go();};
+  $('mpBack').onclick=()=>{sfx('click');netClose();openNet();};
+}
+function guestWait(){
+  const m=$('modal');m.classList.remove('hide');m.onclick=null;
+  m.innerHTML=`<h2 style="margin:0 0 4px">参加しました！</h2><div class="note" style="margin:0 0 10px">部屋コード ${NET.code}　／　ホストが出撃するのを待っています…</div>
+    <div id="mpPlayers">${lobbyPlayersHTML()}</div><div id="mpMsg" class="codemsg"></div>
+    <div class="row" style="margin-top:12px"><button class="btn gray" id="mpBack">部屋を出る</button></div>`;
+  $('mpBack').onclick=()=>{sfx('click');netClose();openNet();};
+}
+// ---------- ゲスト：受信 ----------
+let SNAP=null;
+function guestData(d){
+  if(!d||!d.t)return;
+  if(d.t==='welcome'){NET.slot=d.slot;guestWait();sfx('item');}
+  else if(d.t==='full'){netMsg(d.play?'いまプレイ中の部屋です。終わってからもう一度ためしてね':'この部屋は満員です（4人まで）');netClose();if($('mpGo'))$('mpGo').disabled=false;}
+  else if(d.t==='roster'){NET.roster=d.list;refreshLobby();}
+  else if(d.t==='bye'){/* close で処理 */}
+  else if(d.t==='start')guestStart(d);
+  else if(d.t==='s'){if(mode==='guest'&&state==='play')applySnap(d);}
+  else if(d.t==='end'){if(mode==='guest')guestEnd(d);}
+}
+function guestStart(d){
+  initAudio();closeModal();
+  mode='guest';stageIdx=d.st;runStart=d.st;level=1;
+  const pl=plane(),ps=pstat(pl);
+  P={x:0,y:0,vx:0,vy:0,bank:0,pitch:0,hp:ps.hp,maxhp:ps.hp,inv:2,fireT:0,power:ps.pow,basePow:ps.pow,bombs:ps.bomb,dead:false,pl,ps,banked:false,shield:false,shieldT:0,regenT:0};
+  P.x=SPX[NET.slot]||0;
+  OTH=d.roster.filter(r=>r.s!==NET.slot).map(r=>({s:r.s,pl:r.pl,x:0,y:0,bank:0,pitch:0,inv:0,dead:false}));
+  score=0;kills=0;clears=0;T=0;shake=0;flash=0;parts=[];boss=null;clearT=0;stageT=0;radio=null;
+  resetWorld();
+  banner={text:'CO-OP STAGE '+(d.st+1),sub:STAGE().name,t:2.6};
+  show(null);state='play';paused=false;coopPause=false;
+  save.stats.plays++;persist();
+}
+function applySnap(d){
+  score=d.sc;kills=d.k;stageT=d.T;clearT=d.ct?1:0;
+  enemies=d.E.map(a=>({x:a[0],y:a[1],z:a[2],kind:a[3],roll:a[4],hitT:a[5]?.06:0,t:a[6],vz:a[7],hp:a[8],mhp:a[9]}));
+  boss=d.B?Object.assign({},d.B):null;
+  eb=d.eb.map(a=>({x:a[0],y:a[1],z:a[2],vx:a[3],vy:a[4],vz:a[5]}));
+  pb=d.pb.map(a=>({x:a[0],y:a[1],z:a[2],vx:a[3],vy:a[4]}));
+  items=d.it.map(a=>({x:a[0],y:a[1],z:a[2],type:a[3],t:a[4]}));
+  for(const p of d.pl){
+    if(p.s===NET.slot){
+      if(!P.dead&&p.d){explode(P.x,P.y,PZ+.3,50,true);sfx('big');shake=1;}
+      if(p.hp<P.hp&&!p.d){sfx('hurt');shake=.5;explode(P.x,P.y,PZ+.5,12,false);}
+      if(P.dead&&!p.d){P.x=p.x;P.y=p.y;}
+      P.hp=p.hp;P.maxhp=p.mh;P.inv=p.i;P.dead=!!p.d;P.bombs=p.bo;P.power=p.pw;P.respT=p.rt||0;
+    }else{let o=OTH.find(q=>q.s===p.s);if(!o)continue;o.px=o.x;o.py=o.y;o.tx=p.x;o.ty=p.y;o.bank=p.b;o.pitch=p.p;o.inv=p.i;o.dead=!!p.d;if(o.x===0&&o.y===0){o.x=p.x;o.y=p.y;}}
+  }
+  for(const o of OTH)if(!d.pl.some(p=>p.s===o.s))o.gone=true;
+  for(const e of d.ev||[]){
+    if(e[0]==='x'){explode(e[1],e[2],e[3],e[4],!!e[5]);sfx(e[5]?'big':'boom');}
+    else if(e[0]==='f'){flash=Math.max(flash,e[1]);shake=Math.max(shake,e[2]);if(e[3])sfx(e[3]);}
+    else if(e[0]==='s')sfx(e[1]);
+  }
+  if(d.bn)banner=d.bn;
+  if(d.rd)radio=d.rd;
+}
+function guestUpdate(dt){
+  T+=dt;updateScenery(dt);
+  if(!P.dead){
+    const ax=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
+    const ay=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+    const k=Math.min(1,dt*9),ps=P.ps;
+    P.vx+=(ax*ps.spd-P.vx)*k;P.vy+=(ay*ps.spd*.78-P.vy)*k;
+    const ox=P.x,oy=P.y;
+    P.x+=P.vx*dt;P.y+=P.vy*dt;
+    P.x=clamp(P.x,-4.6,4.6);P.y=clamp(P.y,-3,GROUND-.7);
+    const mvx=(P.x-ox)/dt,mvy=(P.y-oy)/dt;
+    P.bank+=(clamp(mvx/9,-1,1)*.65-P.bank)*Math.min(1,dt*7);
+    P.pitch+=(clamp(mvy/7,-1,1)-P.pitch)*Math.min(1,dt*7);
+    P.inv=Math.max(0,P.inv-dt);
+    NET.shotT-=dt;if(NET.shotT<=0){NET.shotT=Math.max(.09,ps.rate);sfx('shot');}
+  }else if(P.respT>0)P.respT=Math.max(0,P.respT-dt);
+  NET.posT-=dt;if(NET.posT<=0){NET.posT=1/30;netSend({t:'p',x:r2(P.x),y:r2(P.y)});}
+  cam.x+=(P.x*.55-cam.x)*Math.min(1,dt*6);
+  cam.y+=(P.y*.55-.8-cam.y)*Math.min(1,dt*6);
+  if(banner)banner.t-=dt;
+  if(radio){radio.t-=dt;if(radio.t<=0)radio=null;}
+  stageT+=dt;
+  for(const e of enemies){e.z-=e.vz*dt;e.t+=dt;}
+  for(const b of eb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;}
+  for(const b of pb){b.z+=75*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;}
+  for(const it of items){it.t+=dt;it.z-=16*dt;}
+  if(boss)boss.t+=dt;
+  for(const o of OTH){if(o.tx===undefined)continue;o.x+=(o.tx-o.x)*Math.min(1,dt*12);o.y+=(o.ty-o.y)*Math.min(1,dt*12);o.inv=Math.max(0,o.inv-dt);}
+  updateParts(dt);
+}
+function guestEnd(d){
+  state='over';
+  score=d.score;
+  P.banked=false;bankScore();
+  save.coins+=d.earned;
+  const newHi=score>save.hi;if(newHi)save.hi=score;
+  persist();checkMedals();
+  $('pauseBtn').classList.add('hide');
+  setTimeout(()=>{
+    if(state!=='over'||mode!=='guest')return;
+    $('oTitle').textContent=d.clear?'STAGE CLEAR!':'GAME OVER';
+    $('oScore').textContent=score.toLocaleString();
+    $('oHi').classList.toggle('hide',!newHi);
+    $('oInfo').textContent=d.info+'　／　ホストが「もう一度」を押すと続けて遊べます';
+    $('oCoin').textContent=d.earned.toLocaleString();
+    $('bRetry').classList.add('hide');
+    show('over');
+  },d.clear?2200:1300);
+}
+// ---------- ホスト：ゲーム中 ----------
+function coopStartSend(i){
+  soloWarn=false;
+  for(const q of MP){q.hp=q.maxhp=q.ps.hp;q.inv=2;q.dead=false;q.respT=0;q.bombs=q.ps.bomb;q.power=q.ps.pow;q.fireT=0;q.x=q.tx=SPX[q.slot];q.y=q.ty=0;}
+  P.x=SPX[0];
+  P.respT=0;NET.evq=[];NET.bnRef=null;NET.rdRef=null;NET.sendT=0;
+  const me=myInfo();
+  netSendAll({t:'start',st:i,roster:[{s:0,pl:me.pl}].concat(MP.map(q=>({s:q.slot,pl:q.pl})))});
+}
+function coopEv(e){if(mode==='coop'&&NET.role==='host'&&NET.evq.length<60)NET.evq.push(e);}
+function aimT(){
+  if(mode!=='coop'||!MP.length)return P;
+  const L=[P].concat(MP).filter(q=>!q.dead);
+  return L.length?L[Math.random()*L.length|0]:P;
+}
+function hurtR(q){
+  if(q.inv>0||q.dead||clearT>0)return;
+  q.hp-=1;q.inv=q.ps.inv;explode(q.x,q.y,PZ+.5,12,false);sfx('hit');
+  if(q.power>q.ps.pow)q.power--;
+  if(q.hp<=0){q.dead=true;q.respT=5;explode(q.x,q.y,PZ+.3,50,true);sfx('big');checkAllDead();}
+}
+function checkAllDead(){
+  if(mode!=='coop')return;
+  if(P.dead&&MP.every(q=>q.dead)){P.respT=0;gameOver(false);}
+}
+function bombR(q){
+  if(q.dead||q.bombs<=0||state!=='play'||clearT>0)return;
+  q.bombs--;flash=1;shake=.6;sfx('bomb');coopEv(['f',1,.6,'bomb']);
+  for(const e of enemies){if(e.z<FAR-2){addScore(e.sc);kills++;explode(e.x,e.y,e.z,e.kind===2?40:18,e.kind===2);e.dead=true;}}
+  if(boss&&boss.dying<=0&&boss.z<40){boss.hp=Math.max(1,boss.hp-Math.ceil(boss.mhp*.08));boss.hitT=.3;}
+  eb.length=0;banner={text:'P'+(q.slot+1)+' BOMB!',t:1,small:true};
+}
+function coopHostUpdate(dt){
+  // ホスト自身の復活
+  if(P.dead&&P.respT>0){P.respT-=dt;if(P.respT<=0){P.dead=false;P.hp=Math.ceil(P.maxhp/2);P.inv=3;P.x=0;P.y=0;banner={text:'復活！',t:1,small:true};}}
+  for(const q of MP){
+    if(q.dead){if(q.respT>0){q.respT-=dt;if(q.respT<=0){q.dead=false;q.hp=Math.ceil(q.maxhp/2);q.inv=3;q.x=q.tx;q.y=q.ty;}}continue;}
+    const ox=q.x,oy=q.y,k=Math.min(1,dt*14);
+    q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;
+    q.bank+=(clamp((q.x-ox)/dt/9,-1,1)*.65-q.bank)*Math.min(1,dt*7);
+    q.pitch+=(clamp((q.y-oy)/dt/7,-1,1)-q.pitch)*Math.min(1,dt*7);
+    q.inv=Math.max(0,q.inv-dt);
+    q.fireT-=dt;
+    if(q.fireT<=0){
+      q.fireT=q.ps.rate;
+      const sh=[[-.32,0],[.32,0]];
+      if(q.power>=2)sh.push([-.5,-2.2],[.5,2.2]);
+      if(q.power>=3)sh.push([0,0],[-.6,-4.5],[.6,4.5]);
+      const m=q.ps.dmg/Math.max(.1,P.ps.dmg);
+      for(const[s,vx]of sh)pb.push({x:q.x+s,y:q.y+.02,z:PZ+.4,vx,vy:0,hits:null,m,o:q.slot});
+    }
+  }
+}
+function coopHits(){
+  // 敵・敵弾・アイテム と ゲストの当たり判定
+  for(const q of MP){
+    if(q.dead)continue;
+    for(const e of enemies){
+      if(e.dead)continue;const rad=e.kind===2?1.1:e.kind===3?.5:.6;
+      if(Math.abs(e.z-PZ)<.8&&Math.abs(e.x-q.x)<rad+.3&&Math.abs(e.y-q.y)<rad*.5+.2){hurtR(q);if(e.kind!==2){e.dead=true;explode(e.x,e.y,e.z,20,false);}}
+    }
+    for(const b of eb){if(!b.dead&&Math.abs(b.z-PZ)<.45&&Math.hypot(b.x-q.x,b.y-q.y)<.42){hurtR(q);b.dead=true;}}
+    for(const it of items){
+      if(it.dead)continue;
+      if(Math.abs(it.z-PZ)<.9&&Math.hypot(it.x-q.x,it.y-q.y)<.9){
+        it.dead=true;addScore(300);
+        if(it.type==='P')q.power=Math.min(3,q.power+1);else if(it.type==='H')q.hp=Math.min(q.maxhp,q.hp+1);else if(it.type==='B')q.bombs=Math.min(9,q.bombs+1);
+        coopEv(['s','item']);
+      }
+    }
+  }
+}
+function coopSnap(dt){
+  NET.sendT-=dt;if(NET.sendT>0||!NET.conns.length)return;NET.sendT=1/15;
+  const pl=[{s:0,x:r2(P.x),y:r2(P.y),b:r2(P.bank),p:r2(P.pitch),i:r2(P.inv),d:P.dead?1:0,hp:P.hp,mh:P.maxhp,bo:P.bombs,pw:P.power}]
+    .concat(MP.map(q=>({s:q.slot,x:r2(q.x),y:r2(q.y),b:r2(q.bank),p:r2(q.pitch),i:r2(q.inv),d:q.dead?1:0,hp:q.hp,mh:q.maxhp,bo:q.bombs,pw:q.power,rt:r2(q.respT)})));
+  const d={t:'s',sc:score,k:kills,T:r2(stageT),ct:clearT>0?1:0,
+    E:enemies.map(e=>[r2(e.x),r2(e.y),r2(e.z),e.kind,r2(e.roll),e.hitT>0?1:0,r2(e.t),r2(e.vz),Math.round(e.hp*10)/10,e.mhp]),
+    B:boss?{x:r2(boss.x),y:r2(boss.y),z:r2(boss.z),t:r2(boss.t),hp:Math.round(boss.hp),mhp:boss.mhp,hitT:boss.hitT,phase:boss.phase,dying:r2(boss.dying),shape:boss.shape,guard:!!boss.guard,combo:boss.combo||0}:0,
+    eb:eb.slice(0,260).map(b=>[r2(b.x),r2(b.y),r2(b.z),r2(b.vx),r2(b.vy),r2(b.vz)]),
+    pb:pb.slice(0,260).map(b=>[r2(b.x),r2(b.y),r2(b.z),r2(b.vx),r2(b.vy)]),
+    it:items.map(i=>[r2(i.x),r2(i.y),r2(i.z),i.type,r2(i.t)]),
+    pl,ev:NET.evq};
+  NET.evq=[];
+  if(banner&&banner!==NET.bnRef){NET.bnRef=banner;d.bn={text:banner.text,sub:banner.sub,t:banner.t,warn:banner.warn,small:banner.small};}
+  if(radio&&radio!==NET.rdRef){NET.rdRef=radio;d.rd={who:radio.who,text:radio.text,t:radio.t};}
+  netSendAll(d);
+}
+function drawOthers(){
+  if(mode==='coop'){
+    for(const q of MP)drawMate(q,q.slot);
+  }else if(mode==='guest'){
+    for(const o of OTH)if(!o.gone)drawMate(o,o.s);
+  }
+}
+function drawMate(q,slot){
+  if(q.dead||!q.pl)return;
+  if(q.inv>0&&Math.floor(T*16)%2)return;
+  const p=proj(q.x,q.y,PZ);
+  drawPlane(ctx,p.x,p.y,p.s*.85,(q.bank||0)*.7,q.pitch||0,q.pl,T);
+  ctx.font=`bold ${Math.max(11,p.s*.13)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillText('P'+(slot+1),p.x+1,p.y-p.s*.28+1);ctx.fillStyle=PCOL[slot];ctx.fillText('P'+(slot+1),p.x,p.y-p.s*.28);
+}
+function drawCoopHUD(fs){
+  // 仲間の状態
+  let L=[];
+  if(mode==='coop')L=MP.map(q=>({s:q.slot,hp:q.hp,mh:q.maxhp,d:q.dead,rt:q.respT,name:q.pl.name}));
+  else{L=OTH.filter(o=>!o.gone).map(o=>({s:o.s,d:o.dead,name:o.pl.name}));}
+  ctx.font=`bold ${fs*.7}px system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='top';
+  let y=12+fs*2.6+16;
+  const me=mode==='coop'?0:NET.slot;
+  const tx=(t,x,y,c)=>{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(t,x+1,y+1);ctx.fillStyle=c;ctx.fillText(t,x,y);};
+  tx('あなた：P'+(me+1),14,y,PCOL[me]);y+=fs*.9;
+  for(const r of L){
+    let t='P'+(r.s+1)+' '+r.name;
+    if(r.d)t+=r.rt>0?'　復活まで '+Math.ceil(r.rt)+'秒':'　撃墜';
+    else if(r.hp!==undefined)t+='　HP '+r.hp+'/'+r.mh;
+    tx(t,14,y,r.d?'#ff7a7a':PCOL[r.s]);y+=fs*.85;
+  }
+  if(P&&P.dead&&state==='play'){
+    ctx.textAlign='center';ctx.font=`bold ${fs*1.3}px system-ui,sans-serif`;
+    tx(P.respT>0?'撃墜された！ '+Math.ceil(P.respT)+'秒後に復活':'撃墜された！',W/2,H*.42,'#ff8a8a');
+  }
+}
+$('bNet').onclick=()=>{initAudio();sfx('click');openNet();};
+
 stageIdx=save.lastStage||0;
 resetWorld();show('home');
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(state==='home')updateHome(dt);
-  else if(state==='play'&&!paused)update(dt);
+  else if(state==='play'&&!paused)(mode==='guest'?guestUpdate:update)(dt);
   else if(state==='story')updateStory(dt);
   else if(state==='over')updateOver(dt);
   render();
